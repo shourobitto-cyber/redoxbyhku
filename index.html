@@ -39912,6 +39912,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   <div class="hvr"><div class="hrt"><b>VAT return text (copy &amp; paste)</b><span id="hvrInfo">Search a month first, then copy the text for VAT return.</span></div>
     <textarea id="hvrTxt" readonly spellcheck="false" aria-label="VAT return text"></textarea>
     <button type="button" class="primary" id="hvrCopy" disabled>Copy</button><button type="button" id="hvrDl" disabled>Download .txt</button></div>
+  <div class="himp" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--line)"><span style="font-size:12.5px;color:var(--muted)">Saved records from before login was added?</span><button type="button" id="hImport">Import old records</button></div>
   <div class="hs" id="histSum"></div>
   <div id="histList"></div>
 </dialog>
@@ -40433,6 +40434,19 @@ async function copyText(t){
 $$('#hvrCopy').addEventListener('click', async ()=>{ const t=$$('#hvrTxt').value; if(!t){ toast('Nothing to copy','err'); return; } toast(await copyText(t)?'VAT return text copied - paste it into the VAT return':'Copy failed - select the text and press Ctrl+C', 'ok'); });
 $$('#hvrDl').addEventListener('click', ()=>{ const t=$$('#hvrTxt').value; if(!t) return; download(new Blob([t],{type:'text/plain;charset=utf-8'}),'VAT RETURN '+periodLabel().replace(/[^A-Za-z0-9 -]/g,'')+'.txt'); });
 { const _ri=repInfo; repInfo=function(){ _ri(); repVr(); }; }
+
+/* ---------- one-time import of records saved before login existed (top-level "histories") ---------- */
+$$('#hImport').addEventListener('click', async ()=>{
+  if(!HIST){ toast('Please sign in first.','err'); return; }
+  const b=$$('#hImport'); b.disabled=true; b.textContent='Importing…';
+  try{
+    const snap=await withTimeout(getDocs(collection(db,'histories')),30000); let n=0;
+    for(const d of snap.docs){ await setDoc(doc(db,'users',UID,'histories',d.id), d.data()); n++; }
+    toast(n? n+' old record(s) imported into your account' : 'No old records found','ok');
+    if(n && typeof runSearch==='function') runSearch();
+  }catch(ex){ toast(/permission/i.test((ex&&ex.code)||(ex&&ex.message)||'')?'Old records are blocked by the Firestore rules. Add the temporary rule from the instructions, import, then remove it.':friendly(ex),'err'); }
+  b.disabled=false; b.textContent='Import old records';
+});
 
 
 $$('#btnCloud').onclick = async ()=>{ const b=$$('#btnCloud'); if(b.dataset.err){ toast(b.dataset.err,'err'); if(await pingCloud()) openHistory(); } else openHistory(); };
