@@ -1289,6 +1289,22 @@ html:not(.rd-in):not(.rd-track) body{overflow:hidden}
 #histDlg .hvr .hrt span{font-size:12.5px;color:var(--muted)}
 #histDlg .hvr textarea{grid-column:1/2;width:100%;min-height:58px;max-height:140px;resize:vertical;font:12.5px/1.45 Consolas,Menlo,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,#f6f7f9);color:inherit;box-sizing:border-box}
 @media(max-width:700px){#histDlg .hvr{grid-template-columns:1fr 1fr;padding:12px 16px}#histDlg .hvr textarea{grid-column:1/-1}}
+/* history: collapsible tools + full-height results list */
+#histDlg[open]{display:flex;flex-direction:column}
+#histDlg .hh,#histDlg .hf,#histDlg .htools,#histDlg .hs{flex:0 0 auto}
+#histDlg #histList{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#histDlg .htools{display:flex;flex-direction:column;border-bottom:1px solid var(--line2)}
+#histDlg .hsec{border-bottom:1px solid var(--line2)}
+#histDlg .hsec:last-child{border-bottom:0}
+#histDlg .hsec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:11px 16px;font-size:13.5px;font-weight:650;color:var(--ink);background:var(--surface-2);user-select:none}
+#histDlg .hsec>summary::-webkit-details-marker{display:none}
+#histDlg .hsec>summary::after{content:"+";font-size:18px;line-height:1;color:var(--muted);flex:0 0 auto}
+#histDlg .hsec[open]>summary::after{content:"\2212"}
+#histDlg .hsec>summary:hover{background:var(--surface)}
+#histDlg .hsec>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#histDlg .hsec>div{border-top:0;border-bottom:0}
+#histDlg .hsec .hrt>b{display:none}
+#histDlg .hsec .hrep .hrt span,#histDlg .hsec .hvr .hrt span{margin-top:0}
 /* public tracking page */
 #trackPage{display:none}
 html.rd-track #trackPage{display:block}
@@ -39904,15 +39920,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <div class="hq"><label for="hfQ">Search name / chassis / invoice no / mobile</label><input id="hfQ" placeholder="optional"></div>
     <button class="primary" id="hfGo">Search</button>
   </div>
-  <div class="hrep">
+  <div class="htools">
+    <details class="hsec"><summary>Sales report (Excel)</summary>
+    <div class="hrep">
     <div class="hrt"><b>Sales report (Excel)</b><span id="hrepInfo">Pick a month or a date to list the bikes sold.</span></div>
     <div class="hrp"><label for="hrepPct">Profit % <small style="font-weight:500;color:var(--faint)">(buying price)</small></label><input id="hrepPct" type="number" step="0.1" min="0" value="4.5"></div>
     <button type="button" class="primary" id="hrepGo">Download sales report</button>
-  </div>
+    </div>
+    </details>
+    <details class="hsec"><summary>VAT return text (copy &amp; paste)</summary>
   <div class="hvr"><div class="hrt"><b>VAT return text (copy &amp; paste)</b><span id="hvrInfo">Search a month first, then copy the text for VAT return.</span></div>
     <textarea id="hvrTxt" readonly spellcheck="false" aria-label="VAT return text"></textarea>
     <button type="button" class="primary" id="hvrCopy" disabled>Copy</button><button type="button" id="hvrDl" disabled>Download .txt</button></div>
+    </details>
+    <details class="hsec"><summary>Import old records</summary>
   <div class="himp" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 22px;border-bottom:1px solid var(--line)"><span style="font-size:12.5px;color:var(--muted)">Saved records from before login was added?</span><button type="button" id="hImport">Import old records</button></div>
+    </details>
+  </div>
   <div class="hs" id="histSum"></div>
   <div id="histList"></div>
 </dialog>
