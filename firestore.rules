@@ -1,9 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The app writes to "histories" without a login, so this collection must be open.
-    match /histories/{doc} {
-      allow read, write: if true;
+
+    function signedIn() { return request.auth != null; }
+    function adminDoc() { return /databases/$(database)/documents/config/admin; }
+    function isAdmin() {
+      return signedIn() && exists(adminDoc()) && request.auth.uid in get(adminDoc()).data.uids;
+    }
+
+    // Every user can read/write ONLY their own data (history, Marketing bills, PDFs ...)
+    match /users/{uid}/{document=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // BRTA admin list. The first signed-in user can create it (claims admin); afterwards only admins edit it.
+    match /config/admin {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uids == [request.auth.uid];
+      allow update: if isAdmin();
+    }
+
+    // BRTA files: admin only
+    match /brta_changes/{id}  { allow read, write: if isAdmin(); }
+    match /brta_settings/{id} { allow read, write: if isAdmin(); }
+
+    // Public search index: anyone can GET a single document if they know its (hashed) key,
+    // but nobody except the admin can list or write, so the customer list can never be downloaded.
+    match /brta_pub/{key} {
+      allow get: if true;
+      allow list, write: if isAdmin();
     }
   }
 }
