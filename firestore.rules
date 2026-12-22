@@ -13,6 +13,9 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    // TEMPORARY - only while importing old records (History > "Import old records"). Delete this block afterwards.
+    // match /histories/{id} { allow read: if signedIn(); }
+
     // BRTA admin list. The first signed-in user can create it (claims admin); afterwards only admins edit it.
     match /config/admin {
       allow get: if signedIn();
