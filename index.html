@@ -1541,9 +1541,9 @@ dialog.v15dlg{max-width:960px;width:min(960px,calc(100vw - 24px))}
     <form id="tkForm" class="tk-panel" novalidate>
       <p class="tk-lead">Fill in <b>any two</b> of the boxes below.</p>
       <div class="tk-grid">
-        <label><span>Invoice number</span><input id="tkCid" autocomplete="off" placeholder="e.g. RE1800014261222402"></label>
-        <label><span>Mobile number</span><input id="tkMob" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>
-        <label><span>Search by</span><select id="tkKind"><option value="ch">Chassis number</option><option value="en">Engine number</option></select><input id="tkVal" autocomplete="off" placeholder="Enter number"></label>
+        <label><span>Invoice number (last 3 or 4 digits)</span><input id="tkIv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 401 or 1000"></label>
+        <label><span>Invoice date</span><input id="tkDt" type="date" autocomplete="off"></label>
+        <label><span>Motorcycle (model and variant)</span><input id="tkBk" autocomplete="off" placeholder="e.g. Classic 350 Black"></label>
       </div>
       <div class="tk-act"><button class="tk-go" id="tkGo" type="submit">Search</button><button type="button" id="tkClear">Clear</button></div>
       <p class="tk-msg" id="tkMsg" role="status"></p>
@@ -40195,12 +40195,10 @@ const safeId = s => String(s).replace(/[^A-Za-z0-9_-]/g,'_');
 const publishable = f => !!f && !f.hidden;
 /* every key under which a file can be found by the public (two details together, never one) */
 function pubKeys(f){
-  const out=new Set(), inv=normT(f.inv), mob=mob10(f.mobile), ch=normT(f.chassis), en=normT(f.engine), vs=[];
-  if(ch.length>=6) vs.push(['ch',ch],['chT',ch.slice(-6)]);
-  if(en.length>=5) vs.push(['en',en],['enT',en.slice(-7)]);
-  if(inv && mob.length===10) out.add(tkey('cm',inv,mob));
-  if(inv) vs.forEach(([t,v])=>out.add(tkey('c.'+t,inv,v)));
-  if(mob.length===10) vs.forEach(([t,v])=>out.add(tkey('m.'+t,mob,v)));
+  const out=new Set(), d=String(f.inv||'').replace(/\D/g,''), dt=String(f.date||'').slice(0,10), bk=normT(f.bike);
+  const ivs=[]; if(d.length>=3) ivs.push(['iv3',d.slice(-3)]); if(d.length>=4) ivs.push(['iv4',d.slice(-4)]);
+  ivs.forEach(([t,v])=>{ if(dt) out.add(tkey('p.'+t+'.dt',v,dt)); if(bk) out.add(tkey('p.'+t+'.bk',v,bk)); });
+  if(dt&&bk) out.add(tkey('p.dt.bk',dt,bk));
   return [...out];
 }
 function pubItem(f){
@@ -40721,26 +40719,30 @@ $$('#brtaRe').onclick=async()=>{ const b=$$('#brtaRe'); b.disabled=true; try{ co
   }
   async function find(){
     T('#tkOut').innerHTML='';
-    const cid=normT(T('#tkCid').value), mob=mob10(T('#tkMob').value), raw=normT(T('#tkVal').value), kind=T('#tkKind').value;
-    const mobTyped=T('#tkMob').value.replace(/\D/g,'').length;
-    if(mobTyped && mobTyped<10){ say('Please enter the full 11-digit mobile number.','err'); return; }
-    if([cid,mobTyped?mob:'',raw].filter(Boolean).length<2){ say('Please fill in any two of the boxes, then press Search.','err'); return; }
-    const vs = kind==='en' ? [['en',raw],['enT',raw.slice(-7)]] : [['ch',raw],['chT',raw.slice(-6)]];
-    const keys=[]; const add=(t,a,b)=>keys.push(tkey(t,a,b));
-    if(cid&&mobTyped) add('cm',cid,mob);
-    if(raw) vs.forEach(([t,v])=>{ if(cid) add('c.'+t,cid,v); if(mobTyped) add('m.'+t,mob,v); });
+    const iv=T('#tkIv').value.replace(/\D/g,''), dt=T('#tkDt').value, bk=normT(T('#tkBk').value);
+    if(T('#tkIv').value.trim() && iv.length!==3 && iv.length!==4){ say('Invoice number: please enter the last 3 or 4 digits (for example 401 or 1000).','err'); return; }
+    if([iv,dt,bk].filter(Boolean).length<2){ say('Please fill in any two of the boxes, then press Search.','err'); return; }
+    const t = iv.length===4 ? 'iv4' : 'iv3';
+    const keys=[];
+    if(iv&&dt) keys.push(tkey('p.'+t+'.dt',iv,dt));
+    if(iv&&bk) keys.push(tkey('p.'+t+'.bk',iv,bk));
+    if(dt&&bk) keys.push(tkey('p.dt.bk',dt,bk));
     T('#tkGo').disabled=true; say('Searching…');
     try{
       const snaps=await Promise.all([...new Set(keys)].map(k=>getDoc(doc(db,'brta_pub',k)).catch(()=>null)));
       const seen={}; snaps.forEach(s=>{ if(s&&s.exists()){ const it=s.data().items||{}; Object.keys(it).forEach(k=>seen[k]=it[k]); } });
-      const list=Object.values(seen);
+      const list=Object.values(seen).filter(x=>{
+        if(iv && !String(x.inv||'').replace(/\D/g,'').endsWith(iv)) return false;
+        if(dt && String(x.date||'').slice(0,10)!==dt) return false;
+        if(bk && normT(x.bike)!==bk) return false;
+        return true; });
       if(!list.length) say('We could not find a file with these details. Please check them and try again.','err');
       else{ say(list.length+' file'+(list.length>1?'s':'')+' found.','ok'); T('#tkOut').innerHTML=list.map(card).join(''); }
     }catch(ex){ console.error(ex); say('We could not complete the search right now. Please try again in a moment.','err'); }
     T('#tkGo').disabled=false;
   }
   T('#tkForm').addEventListener('submit',e=>{ e.preventDefault(); find(); });
-  T('#tkClear').addEventListener('click',()=>{ ['#tkCid','#tkMob','#tkVal'].forEach(s=>T(s).value=''); T('#tkOut').innerHTML=''; say(''); });
+  T('#tkClear').addEventListener('click',()=>{ ['#tkIv','#tkDt','#tkBk'].forEach(s=>T(s).value=''); T('#tkOut').innerHTML=''; say(''); });
 }
 
 /* ---------- sale report: profit + VAT-return text ---------- */
