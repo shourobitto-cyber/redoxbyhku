@@ -40438,6 +40438,7 @@ window.RDCloud = {save:cloudSave, history:openHistory};
    BRTA / Document Tracking (admin) and the public ?track page
    ============================================================ */
 const FORCE_PUB = /[?&]track(=|&|$)/.test(location.search), WANT_LOGIN = /[?&]login(=|&|$)/.test(location.search), BASE = location.href.split(/[?#]/)[0], RT = document.documentElement.classList;
+function trackUrl(){ return BASE+'?track'; }
 const gate = $$('#authGate');
 let agMode = 'load';
 function agMsg(t, ok){ const e=$$('#agMsg'); e.textContent=t||''; e.className='ag-msg'+(t?(ok?' ok':' err'):''); }
