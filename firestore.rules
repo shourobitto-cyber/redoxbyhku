@@ -14,7 +14,7 @@ service cloud.firestore {
     }
 
     // TEMPORARY - only while importing old records (History > "Import old records"). Delete this block afterwards.
-    match /histories/{id} { allow read: if signedIn(); }
+    // match /histories/{id} { allow read: if signedIn(); }
 
     // BRTA admin list. The first signed-in user can create it (claims admin); afterwards only admins edit it.
     match /config/admin {
@@ -24,6 +24,7 @@ service cloud.firestore {
     }
 
     // BRTA files: admin only
+    match /brta_files/{id}    { allow read, write: if isAdmin(); }
     match /brta_changes/{id}  { allow read, write: if isAdmin(); }
     match /brta_settings/{id} { allow read, write: if isAdmin(); }
 
