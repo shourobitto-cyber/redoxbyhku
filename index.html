@@ -1519,6 +1519,49 @@ dialog.v15dlg{max-width:960px;width:min(960px,calc(100vw - 24px))}
 .vrlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .vrlist .v15row{grid-template-columns:24px minmax(0,1.5fr) minmax(0,1fr) auto 0}
 .v15row.is-picked{border-color:#f2be00;background:color-mix(in srgb,#f2be00 8%,transparent)}
+
+/* ---- Saved history: professional layout ---- */
+dialog#histDlg{background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#e5e7eb);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#histDlg::backdrop{background:rgba(15,18,22,.55)}
+dialog#histDlg .hh{padding:20px 24px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e5e7eb);gap:14px}
+dialog#histDlg .hh h3{font-size:19px;font-weight:750;letter-spacing:.005em}
+dialog#histDlg .hh h3::after{content:"Search, download and manage every saved record";display:block;font-size:12.5px;font-weight:500;color:var(--muted,#6b7280);margin-top:3px}
+dialog#histDlg .hh button{height:36px;padding:0 16px;border-radius:9px;border:1px solid var(--line,#d4d8df);background:var(--surface-2,#f6f7f9);color:inherit;font-weight:600}
+dialog#histDlg .hf{margin:18px 24px 0;padding:16px;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:var(--surface-2,#f6f7f9);gap:12px 12px;border-bottom:0}
+dialog#histDlg .hf label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280);margin:0 0 6px;display:block}
+dialog#histDlg .hf input,dialog#histDlg .hf select{height:40px;border-radius:10px;border:1px solid var(--line,#d4d8df);background:var(--surface,#fff);color:inherit;padding:0 12px;width:100%;box-sizing:border-box}
+dialog#histDlg .hf input:focus,dialog#histDlg .hf select:focus{outline:none;border-color:#f2be00;box-shadow:0 0 0 3px rgba(242,190,0,.25)}
+dialog#histDlg .hf #hfGo{height:40px;min-width:130px;border-radius:10px;background:#15181c;color:#f2be00;font-weight:750;letter-spacing:.02em;border:0}
+dialog#histDlg .hf #hfGo:hover{filter:brightness(1.15)}
+dialog#histDlg .hdate{display:flex;gap:6px}
+dialog#histDlg .hdate input{flex:1}
+dialog#histDlg .hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:16px 24px 0;border:0;color:var(--muted,#6b7280)}
+dialog#histDlg .hs span{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);font-size:12px;font-weight:600;letter-spacing:.02em}
+dialog#histDlg .hs b{font-size:20px;font-weight:800;color:var(--ink,#111);font-variant-numeric:tabular-nums}
+dialog#histDlg .htools{display:flex;flex-direction:column;gap:10px;padding:16px 24px 0}
+dialog#histDlg details.hsec{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:var(--surface,#fff);overflow:hidden}
+dialog#histDlg details.hsec>summary{list-style:none;display:flex;width:100%;box-sizing:border-box;align-items:center;gap:10px;padding:14px 18px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+dialog#histDlg details.hsec>summary::-webkit-details-marker{display:none}
+dialog#histDlg details.hsec>summary::after{content:"+";margin-left:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2,#f6f7f9);font-weight:800;font-size:16px}
+dialog#histDlg details.hsec[open]>summary{border-bottom:1px solid var(--line,#e5e7eb)}
+dialog#histDlg details.hsec[open]>summary::after{content:"\2212";background:#f2be00;color:#15181c}
+dialog#histDlg details.hsec>div{padding:16px 18px}
+dialog#histDlg .hrep,dialog#histDlg .hvr{border:0}
+dialog#histDlg .hrt{margin-bottom:10px}
+dialog#histDlg .hrt b{font-size:14px}
+dialog#histDlg .hrt span{display:block;font-size:12.5px;color:var(--muted,#6b7280);margin-top:2px}
+dialog#histDlg #histList{padding:14px 24px 24px;display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto}
+dialog#histDlg .hrow{grid-template-columns:104px minmax(0,1fr) auto;gap:14px;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--surface,#fff);transition:border-color .15s,box-shadow .15s}
+dialog#histDlg .hrow:hover{border-color:#f2be00;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+dialog#histDlg .hrow .ty{font-size:10.5px;padding:4px 10px;letter-spacing:.06em}
+dialog#histDlg .hrow .tt b{font-size:14.5px;font-weight:700}
+dialog#histDlg .hrow .tt small{font-size:12px;margin-top:2px}
+dialog#histDlg .hrow .ha{gap:8px;flex-wrap:nowrap}
+dialog#histDlg .hrow .ha button{height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:650}
+dialog#histDlg .hrow .ha button.primary{background:#15181c;color:#f2be00;border-color:transparent}
+dialog#histDlg .hrow .ha button.del{color:#b42318;background:transparent;border:1px solid #f1b5ae}
+dialog#histDlg .hempty{padding:28px;text-align:center;color:var(--muted,#6b7280);border:1px dashed var(--line,#d4d8df);border-radius:12px}
+@media(max-width:700px){dialog#histDlg .hrow{grid-template-columns:1fr}dialog#histDlg .hrow .ha{flex-wrap:wrap}}
 </style>
 </head>
 <script>if(/[?&]track(=|&|$)/.test(location.search))document.documentElement.classList.add('rd-track');</script>
@@ -1544,6 +1587,9 @@ dialog.v15dlg{max-width:960px;width:min(960px,calc(100vw - 24px))}
         <label><span>Invoice number (last 3 or 4 digits)</span><input id="tkIv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 401 or 1000"></label>
         <label><span>Invoice date</span><input id="tkDt" type="date" autocomplete="off"></label>
         <label><span>Motorcycle (model and variant)</span><input id="tkBk" autocomplete="off" placeholder="e.g. Classic 350 Black"></label>
+        <label><span>Mobile number</span><input id="tkMob" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>
+        <label><span>Chassis number</span><input id="tkCh" autocomplete="off" placeholder="Enter chassis number"></label>
+        <label><span>Engine number</span><input id="tkEn" autocomplete="off" placeholder="Enter engine number"></label>
       </div>
       <div class="tk-act"><button class="tk-go" id="tkGo" type="submit">Search</button><button type="button" id="tkClear">Clear</button></div>
       <p class="tk-msg" id="tkMsg" role="status"></p>
@@ -40194,11 +40240,19 @@ const tkey = (t,a,b) => sha256hex('brta1|'+t+'|'+a+'|'+b).slice(0,40);
 const safeId = s => String(s).replace(/[^A-Za-z0-9_-]/g,'_');
 const publishable = f => !!f && !f.hidden;
 /* every key under which a file can be found by the public (two details together, never one) */
+const PUB_F=['iv3','iv4','dt','bk','mob','ch','en'];
+function pubVals(f){
+  const d=String(f.inv||'').replace(/\D/g,''), m=mob10(f.mobile), ch=normT(f.chassis), en=normT(f.engine), v={};
+  if(d.length>=3) v.iv3=d.slice(-3); if(d.length>=4) v.iv4=d.slice(-4);
+  const dt=String(f.date||'').slice(0,10); if(dt) v.dt=dt;
+  const bk=normT(f.bike); if(bk) v.bk=bk;
+  if(m.length===10) v.mob=m; if(ch.length>=3) v.ch=ch; if(en.length>=3) v.en=en;
+  return v;
+}
+function pairKey(a,va,b,vb){ return tkey('p.'+a+'.'+b, va, vb); }
 function pubKeys(f){
-  const out=new Set(), d=String(f.inv||'').replace(/\D/g,''), dt=String(f.date||'').slice(0,10), bk=normT(f.bike);
-  const ivs=[]; if(d.length>=3) ivs.push(['iv3',d.slice(-3)]); if(d.length>=4) ivs.push(['iv4',d.slice(-4)]);
-  ivs.forEach(([t,v])=>{ if(dt) out.add(tkey('p.'+t+'.dt',v,dt)); if(bk) out.add(tkey('p.'+t+'.bk',v,bk)); });
-  if(dt&&bk) out.add(tkey('p.dt.bk',dt,bk));
+  const v=pubVals(f), present=PUB_F.filter(k=>v[k]), out=new Set();
+  for(let x=0;x<present.length;x++) for(let y=x+1;y<present.length;y++) out.add(pairKey(present[x],v[present[x]],present[y],v[present[y]]));
   return [...out];
 }
 function pubItem(f){
@@ -40719,22 +40773,25 @@ $$('#brtaRe').onclick=async()=>{ const b=$$('#brtaRe'); b.disabled=true; try{ co
   }
   async function find(){
     T('#tkOut').innerHTML='';
-    const iv=T('#tkIv').value.replace(/\D/g,''), dt=T('#tkDt').value, bk=normT(T('#tkBk').value);
-    if(T('#tkIv').value.trim() && iv.length!==3 && iv.length!==4){ say('Invoice number: please enter the last 3 or 4 digits (for example 401 or 1000).','err'); return; }
-    if([iv,dt,bk].filter(Boolean).length<2){ say('Please fill in any two of the boxes, then press Search.','err'); return; }
-    const t = iv.length===4 ? 'iv4' : 'iv3';
-    const keys=[];
-    if(iv&&dt) keys.push(tkey('p.'+t+'.dt',iv,dt));
-    if(iv&&bk) keys.push(tkey('p.'+t+'.bk',iv,bk));
-    if(dt&&bk) keys.push(tkey('p.dt.bk',dt,bk));
+    const ivRaw=T('#tkIv').value.trim(), iv=ivRaw.replace(/\D/g,''), dt=T('#tkDt').value, bk=normT(T('#tkBk').value);
+    const mobRaw=T('#tkMob').value, mob=mob10(mobRaw), ch=normT(T('#tkCh').value), en=normT(T('#tkEn').value);
+    if(ivRaw && iv.length!==3 && iv.length!==4){ say('Invoice number: please enter the last 3 or 4 digits (for example 401 or 1000).','err'); return; }
+    if(mobRaw.replace(/\D/g,'').length && mob.length!==10){ say('Please enter the full 11-digit mobile number.','err'); return; }
+    const filled=[iv,dt,bk,mob,ch,en].filter(Boolean).length;
+    if(filled<2){ say('Please fill in any two of the boxes, then press Search.','err'); return; }
+    const want={}; if(iv) want[iv.length===4?'iv4':'iv3']=iv; if(dt) want.dt=dt; if(bk) want.bk=bk; if(mob) want.mob=mob; if(ch) want.ch=ch; if(en) want.en=en;
+    const names=PUB_F.filter(k=>want[k]), keys=[];
+    for(let x=0;x<names.length;x++) for(let y=x+1;y<names.length;y++) keys.push(pairKey(names[x],want[names[x]],names[y],want[names[y]]));
     T('#tkGo').disabled=true; say('Searching…');
     try{
       const snaps=await Promise.all([...new Set(keys)].map(k=>getDoc(doc(db,'brta_pub',k)).catch(()=>null)));
       const seen={}; snaps.forEach(s=>{ if(s&&s.exists()){ const it=s.data().items||{}; Object.keys(it).forEach(k=>seen[k]=it[k]); } });
       const list=Object.values(seen).filter(x=>{
-        if(iv && !String(x.inv||'').replace(/\D/g,'').endsWith(iv)) return false;
-        if(dt && String(x.date||'').slice(0,10)!==dt) return false;
-        if(bk && normT(x.bike)!==bk) return false;
+        if(want.iv3 || want.iv4){ const d=String(x.inv||'').replace(/\D/g,''); if(!d.endsWith(want.iv3||want.iv4)) return false; }
+        if(want.dt && String(x.date||'').slice(0,10)!==want.dt) return false;
+        if(want.bk && normT(x.bike)!==want.bk) return false;
+        if(want.ch && normT(x.ch)!==want.ch) return false;
+        if(want.en && normT(x.en)!==want.en) return false;
         return true; });
       if(!list.length) say('We could not find a file with these details. Please check them and try again.','err');
       else{ say(list.length+' file'+(list.length>1?'s':'')+' found.','ok'); T('#tkOut').innerHTML=list.map(card).join(''); }
@@ -40742,7 +40799,7 @@ $$('#brtaRe').onclick=async()=>{ const b=$$('#brtaRe'); b.disabled=true; try{ co
     T('#tkGo').disabled=false;
   }
   T('#tkForm').addEventListener('submit',e=>{ e.preventDefault(); find(); });
-  T('#tkClear').addEventListener('click',()=>{ ['#tkIv','#tkDt','#tkBk'].forEach(s=>T(s).value=''); T('#tkOut').innerHTML=''; say(''); });
+  T('#tkClear').addEventListener('click',()=>{ ['#tkIv','#tkDt','#tkBk','#tkMob','#tkCh','#tkEn'].forEach(s=>T(s).value=''); T('#tkOut').innerHTML=''; say(''); });
 }
 
 /* ---------- sale report: profit + VAT-return text ---------- */
