@@ -1468,6 +1468,57 @@ dialog.v15dlg::backdrop{background:rgba(0,0,0,.5)}
 #trackPage .tk-tl li small{font-size:12.5px;color:var(--muted,#6b7280)}
 #trackPage .tk-tl li.now b{color:var(--ink)}
 .tk-since{display:block;margin-top:4px;font-size:12.5px;color:var(--muted,#6b7280)}
+
+.bkbar{justify-content:space-between;background:linear-gradient(135deg,color-mix(in srgb,#f2be00 16%,transparent),color-mix(in srgb,#f2be00 4%,transparent));border:1px solid color-mix(in srgb,#f2be00 45%,transparent);padding:14px 16px}
+.bkcopy{display:flex;flex-direction:column;gap:2px;min-width:200px;flex:1}
+.bkcopy b{font-size:14px;font-weight:700}
+.bkcopy span{font-size:12.5px;color:var(--muted,#6b7280)}
+.bkbtn{height:40px;padding:0 18px;border-radius:10px;background:#15181c;color:#f2be00;font-weight:700;letter-spacing:.01em;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bkbtn:hover{filter:brightness(1.15)}
+.bkinfo:not(:empty){flex-basis:100%;font-size:12.5px;padding:8px 12px;border-radius:8px;background:#dcfce7;color:#166534;font-weight:600}
+.v15row{grid-template-columns:40px minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr) auto;gap:14px;padding:12px 14px;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.v15row:hover{border-color:#f2be00;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.v15av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#15181c;color:#f2be00;font-weight:800;font-size:13px;letter-spacing:.04em}
+.v15main{min-width:0}
+.v15main b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v15main small{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v15veh{font-weight:600;color:var(--ink,#111)}
+.v15meta{min-width:0}
+.v15meta span{font-size:13px;font-weight:600;white-space:nowrap}
+.v15meta small{white-space:nowrap;font-variant-numeric:tabular-nums;word-break:normal}
+.v15amtbox{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.v15amt{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.v15tag.ok{background:#dcfce7;color:#166534;font-size:11px}
+.v15use{height:36px;padding:0 14px;border-radius:9px;white-space:nowrap;background:#f2be00;border-color:#f2be00;color:#15181c;font-weight:700}
+.v15na{font-size:12px;color:var(--muted,#6b7280);white-space:nowrap;font-weight:600}
+.v15list{gap:8px;padding:2px 4px 2px 2px}
+.v15row.is-have{opacity:.75}
+.v15count{font-weight:600}
+@media(max-width:760px){.v15row{grid-template-columns:40px minmax(0,1fr) auto}.v15row .v15meta{grid-column:2}.v15amtbox{grid-column:3}.v15use,.v15na{grid-column:2 / span 2;justify-self:start}}
+dialog.v15dlg{max-width:960px;width:min(960px,calc(100vw - 24px))}
+@media(max-width:760px){.v15row{grid-template-columns:40px minmax(0,1fr) auto}}
+
+.v16{border:0;color:#fff;font-weight:650;border-radius:10px;padding:9px 15px;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .15s,filter .15s}
+.v16:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.v16:active{transform:translateY(0)}
+#brtaBar button.v16-blue{background:none!important;background-image:linear-gradient(135deg,#2563eb,#1e40af)!important;color:#fff!important;border-color:transparent}
+#brtaBar button.v16-blue:hover{background-image:linear-gradient(135deg,#2563eb,#1e40af)!important;filter:brightness(1.08)}
+#brtaBar button.v16-green{background:none!important;background-image:linear-gradient(135deg,#16a34a,#15803d)!important;color:#fff!important;border-color:transparent}
+#brtaBar button.v16-green:hover{background-image:linear-gradient(135deg,#16a34a,#15803d)!important;filter:brightness(1.08)}
+#brtaBar button.v16-purple{background:none!important;background-image:linear-gradient(135deg,#9333ea,#6b21a8)!important;color:#fff!important;border-color:transparent}
+#brtaBar button.v16-purple:hover{background-image:linear-gradient(135deg,#9333ea,#6b21a8)!important;filter:brightness(1.08)}
+#brtaBar button.v16-orange{background:none!important;background-image:linear-gradient(135deg,#f97316,#c2410c)!important;color:#fff!important;border-color:transparent}
+#brtaBar button.v16-orange:hover{background-image:linear-gradient(135deg,#f97316,#c2410c)!important;filter:brightness(1.08)}
+#brtaBar button.v16-teal{background:none!important;background-image:linear-gradient(135deg,#0d9488,#0f766e)!important;color:#fff!important;border-color:transparent}
+#brtaBar button.v16-teal:hover{background-image:linear-gradient(135deg,#0d9488,#0f766e)!important;filter:brightness(1.08)}
+.vrt{display:flex;flex-direction:column;gap:10px;padding:12px 16px 4px}
+.vrrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.vrrow[hidden],.vrlist[hidden]{display:none}
+.vrrow button{height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line,#d4d8df);background:var(--surface-2,#f6f7f9);color:inherit;font-weight:600;cursor:pointer}
+.vrt .v15f select{height:38px;padding:0 10px;border:1px solid var(--line,#d4d8df);border-radius:8px;background:var(--surface,#fff);color:inherit;min-width:150px}
+.vrlist{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.vrlist .v15row{grid-template-columns:24px minmax(0,1.5fr) minmax(0,1fr) auto 0}
+.v15row.is-picked{border-color:#f2be00;background:color-mix(in srgb,#f2be00 8%,transparent)}
 </style>
 </head>
 <script>if(/[?&]track(=|&|$)/.test(location.search))document.documentElement.classList.add('rd-track');</script>
@@ -1528,7 +1579,7 @@ dialog.v15dlg::backdrop{background:rgba(0,0,0,.5)}
   </aside>
   <section class="vatpage noprint" id="maPage" hidden><iframe id="maFrame" title="Marketing Activities – Bill to IFAD" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></section>
   <section class="vatpage noprint" id="brtaPage" hidden>
-    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="primary">+ Add file</button><button type="button" id="bfImp" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button><button type="button" id="brtaCopy">Copy public link</button><button type="button" id="brtaOpen">Open public page</button><button type="button" id="brtaRe" title="Rebuild the public search data from all files">Republish public data</button></div>
+    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="v16 v16-blue">+ Add file</button><button type="button" id="bfImp" class="v16 v16-green" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button><button type="button" id="brtaCopy" class="v16 v16-purple">Copy public link</button><button type="button" id="brtaOpen" class="v16 v16-orange">Open public page</button><button type="button" id="brtaRe" class="v16 v16-teal" title="Rebuild the public search data from all files">Republish public data</button></div>
     <div id="brtaMsg" class="brta-msg" hidden></div>
     <div id="brtaMain" hidden>
       <div class="bf-top"><input id="bfSearch" type="search" placeholder="Search invoice no, name, mobile, chassis, engine or registration no." autocomplete="off"><span id="bfCount"></span></div>
@@ -1582,7 +1633,7 @@ dialog.v15dlg::backdrop{background:rgba(0,0,0,.5)}
 <div class="full" data-m="inv"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="letterhead" style="width:auto"> Print dealer letterhead on documents (leave off for pre-printed paper)</label></div>
     </div></div></section>
     <section class="card" id="sC"><h2><span class="bd">3</span>Customer<small data-inv="owner details" data-mk="name printed on invoice" data-omr="name · mobile">owner details</small></h2><div class="cb"><div class="grid">
-<div class="full bkbar"><button type="button" id="bkFind" class="bkbtn">Find customer from booking</button><span id="bkInfo" class="bkinfo"></span></div>
+<div class="full bkbar" data-m="inv"><div class="bkcopy"><b>Customer from booking</b><span>Load the customer and vehicle details from a saved money receipt</span></div><button type="button" id="bkFind" class="bkbtn">Find customer from booking</button><span id="bkInfo" class="bkinfo"></span></div><div class="full bkbar" data-m="mk omr"><div class="bkcopy"><b>Customer from invoice</b><span>Load the customer and vehicle details from a saved invoice</span></div><button type="button" id="ivFind" class="bkbtn">Find customer from invoice</button><span id="ivInfo" class="bkinfo"></span></div>
 <div class="full"><label for="name">Customer name <span class="req">*</span></label><input id="name" class="up" placeholder="Full name" autocomplete="off"></div>
 <div data-m="inv"><label for="father">Father / Husband name</label><input id="father" class="up"></div>
 <div data-m="inv"><label for="mother">Mother name</label><input id="mother" class="up"></div>
@@ -40049,7 +40100,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     </div>
     </details>
     <details class="hsec"><summary>VAT return text (copy &amp; paste)</summary>
-  <div class="hvr"><div class="hrt"><b>VAT return text (copy &amp; paste)</b><span id="hvrInfo">Search a month first, then copy the text for VAT return.</span></div>
+  <div class="hvr"><div class="hrt"><b>VAT return text (copy &amp; paste)</b><span id="hvrInfo">Choose a month, date range, records, or all, then copy the text for the VAT return.</span></div><div class="vrt"><div class="v15seg seg" id="vrMode" role="group"><button type="button" data-vm="month" aria-pressed="true">Month wise</button><button type="button" data-vm="date" aria-pressed="false">Date wise</button><button type="button" data-vm="pick" aria-pressed="false">One by one</button><button type="button" data-vm="all" aria-pressed="false">All</button></div><div class="vrrow" data-vf="month"><label class="v15f">Year<input type="number" id="vrY" min="2000" max="2100"></label><label class="v15f">Month<select id="vrM"></select></label></div><div class="vrrow" data-vf="date" hidden><label class="v15f">From<input type="date" id="vrFrom"></label><label class="v15f">To<input type="date" id="vrTo"></label></div><div class="vrrow" data-vf="pick" hidden><label class="v15f v15grow">Search<input id="vrQ" placeholder="Name, mobile, chassis or number" autocomplete="off"></label><button type="button" id="vrSelAll">Select all shown</button><button type="button" id="vrSelNone">Clear</button></div><div class="vrlist" data-vf="pick" id="vrList" hidden></div></div>
     <textarea id="hvrTxt" readonly spellcheck="false" aria-label="VAT return text"></textarea>
     <button type="button" class="primary" id="hvrCopy" disabled>Copy</button><button type="button" id="hvrDl" disabled>Download .txt</button></div>
     </details>
@@ -40706,11 +40757,39 @@ function vatReturn(rows,pct){
   });
   return {text: parts.length ? 'CHASSIS-ENGINE=TAKA'+parts.join(',') : '', n:parts.length, skipped};
 }
+const VR={mode:'month', y:new Date().getFullYear(), m:new Date().getMonth()+1, from:'', to:'', q:'', picked:new Set()};
+function vrBase(){
+  const seen=new Set(), out=[];
+  RESULTS.filter(r=>SALE_TYPES.includes(r.type)).sort((a,b)=>(b.savedAtISO||'').localeCompare(a.savedAtISO||'')).forEach(r=>{ const k=String(r.chassis||'').trim().toUpperCase(); if(k){ if(seen.has(k)) return; seen.add(k); } out.push(r); });
+  return out.sort((a,b)=>(a.dateISO||'').localeCompare(b.dateISO||'') || (a.savedAtISO||'').localeCompare(b.savedAtISO||''));
+}
+function vrFiltered(){ return vrBase().filter(r=>!VR.q || String(r.search||'').includes(VR.q)); }
+function vrRows(){
+  const all=vrBase();
+  if(VR.mode==='month'){ const ym=VR.y+'-'+String(VR.m).padStart(2,'0'); return all.filter(r=>String(r.dateISO||'').startsWith(ym)); }
+  if(VR.mode==='date') return all.filter(r=>(!VR.from||(r.dateISO||'')>=VR.from)&&(!VR.to||(r.dateISO||'')<=VR.to));
+  if(VR.mode==='pick') return all.filter(r=>VR.picked.has(r.id));
+  return all;
+}
+function vrSync(){
+  document.querySelectorAll('#vrMode [data-vm]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.vm===VR.mode)));
+  document.querySelectorAll('.vrt [data-vf]').forEach(el=>{ if(el.dataset.vf) el.hidden = el.dataset.vf!==VR.mode; });
+}
+function renderVrList(){
+  const el=$$('#vrList'); if(!el || VR.mode!=='pick') return;
+  const rows=vrFiltered();
+  el.innerHTML = rows.length ? rows.map(r=>'<label class="v15row'+(VR.picked.has(r.id)?' is-picked':'')+'"><input type="checkbox" data-vp="'+esc(r.id)+'"'+(VR.picked.has(r.id)?' checked':'')+'>'
+    +'<div class="v15main"><b>'+esc(r.customer||r.refNo||'—')+'</b><small>'+esc(r.refNo||'')+' · '+esc(r.mobile||'')+'</small></div>'
+    +'<div class="v15meta"><span>'+esc(fmtDate(r.dateISO))+'</span><small>'+esc(r.chassis||'')+'</small></div><div class="v15amt">BDT '+inrf(r.amount)+'</div><span></span></label>').join('')
+    : '<p class="v15empty">No saved sales match this search.</p>';
+}
 function repVr(){
   const ta=$$('#hvrTxt'), info=$$('#hvrInfo'); if(!ta) return;
-  const rows=salesRows(), v=vatReturn(rows,salesPct());
+  vrSync(); renderVrList();
+  const rows=vrRows(), v=vatReturn(rows,salesPct());
   ta.value=v.text; $$('#hvrCopy').disabled=$$('#hvrDl').disabled=!v.n;
-  info.textContent = rows.length ? v.n+' bike(s)'+(v.skipped?' · '+v.skipped+' skipped (no chassis / engine no.)':'')+' · '+periodLabel()+' · VAT at '+salesPct()+'% profit' : 'Search a month first, then copy the text for VAT return.';
+  const lbl = VR.mode==='month' ? MN[VR.m-1]+' '+VR.y : VR.mode==='date' ? (VR.from?fmtDate(VR.from):'start')+' to '+(VR.to?fmtDate(VR.to):'latest') : VR.mode==='pick' ? VR.picked.size+' selected' : 'all saved sales';
+  info.textContent = rows.length ? v.n+' bike(s)'+(v.skipped?' · '+v.skipped+' skipped (no chassis / engine no.)':'')+' · '+lbl+' · VAT at '+salesPct()+'% profit' : 'No records for this selection. Choose a month, dates, records, or all.';
 }
 async function copyText(t){
   try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
@@ -40719,6 +40798,16 @@ async function copyText(t){
 $$('#hvrCopy').addEventListener('click', async ()=>{ const t=$$('#hvrTxt').value; if(!t){ toast('Nothing to copy','err'); return; } toast(await copyText(t)?'VAT return text copied - paste it into the VAT return':'Copy failed - select the text and press Ctrl+C', 'ok'); });
 $$('#hvrDl').addEventListener('click', ()=>{ const t=$$('#hvrTxt').value; if(!t) return; download(new Blob([t],{type:'text/plain;charset=utf-8'}),'VAT RETURN '+periodLabel().replace(/[^A-Za-z0-9 -]/g,'')+'.txt'); });
 { const _ri=repInfo; repInfo=function(){ _ri(); repVr(); }; }
+(function initVr(){
+  const y=$$('#vrY'), m=$$('#vrM'); if(!y||!m) return;
+  y.value=VR.y; m.innerHTML=MN.map((n,i)=>'<option value="'+(i+1)+'"'+(i+1===VR.m?' selected':'')+'>'+n+'</option>').join('');
+  $$('#vrMode').addEventListener('click', e=>{ const b=e.target.closest('[data-vm]'); if(!b) return; VR.mode=b.dataset.vm; repVr(); });
+  ['vrY','vrM','vrFrom','vrTo','vrQ'].forEach(id=>$$('#'+id).addEventListener('input', ()=>{ VR.y=+$$('#vrY').value||VR.y; VR.m=+$$('#vrM').value||VR.m; VR.from=$$('#vrFrom').value; VR.to=$$('#vrTo').value; VR.q=$$('#vrQ').value.trim().toLowerCase(); repVr(); }));
+  $$('#vrList').addEventListener('change', e=>{ const id=e.target.dataset.vp; if(!id) return; e.target.checked ? VR.picked.add(id) : VR.picked.delete(id); repVr(); });
+  $$('#vrSelAll').addEventListener('click', ()=>{ vrFiltered().forEach(r=>VR.picked.add(r.id)); repVr(); });
+  $$('#vrSelNone').addEventListener('click', ()=>{ VR.picked.clear(); repVr(); });
+  repVr();
+})();
 
 /* ---------- one-time import of records saved before login existed (top-level "histories") ---------- */
 $$('#hImport').addEventListener('click', async ()=>{
@@ -40797,9 +40886,12 @@ function renderList(S, rows, el, cntEl, rowFn){
   el.innerHTML = show.length ? show.map(rowFn).join('') : '<p class="v15empty">Nothing matches these filters.</p>';
 }
 /* ----- booking (money receipt) -> invoice ----- */
-const bkRowHtml = r => '<div class="v15row"><div class="v15main"><b>'+esc(r.customer||'—')+'</b><small>'+esc(r.mobile||'')+' · '+esc(((r.model||'')+' '+(r.variant||'')).trim())+'</small></div>'
-  +'<div class="v15meta"><span>'+esc(fmtDate(r.dateISO))+'</span><small>'+esc(r.refNo||'')+'</small></div><div class="v15amt">BDT '+inrf(r.amount)+'</div>'
-  +(r.invoicedNo?'<span class="v15tag">Invoiced '+esc(r.invoicedNo)+'</span>':'<span></span>')+'<button type="button" class="primary" data-use="'+esc(r.id)+'">Use this booking</button></div>';
+const bkRowHtml = r => { const nm=String(r.customer||'').trim(); const ini=(nm.split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase(); const vh=((r.model||'')+' '+(r.variant||'')).trim(); const dim=!!r.invoicedNo;
+  return '<div class="v15row'+(dim?' is-have':'')+'"><span class="v15av">'+esc(ini)+'</span>'
+  +'<div class="v15main"><b>'+esc(nm||'—')+'</b><small>'+esc(r.mobile||'—')+(vh?' · <span class="v15veh">'+esc(vh)+'</span>':'')+'</small></div>'
+  +'<div class="v15meta"><span>'+esc(fmtDate(r.dateISO))+'</span><small>'+esc(r.refNo||'')+'</small></div>'
+  +'<div class="v15amtbox"><div class="v15amt">BDT '+inrf(r.amount)+'</div>'+(dim?'<span class="v15tag ok">Invoiced '+esc(r.invoicedNo)+'</span>':'')+'</div>'
+  +(dim?'<span class="v15na">Already invoiced</span>':'<button type="button" class="primary v15use" data-use="'+esc(r.id)+'">Use this booking</button>')+'</div>'; };
 const bkDlg = v15dlg('bkDlg','Find customer from booking','Pick a saved money receipt (booking). Its customer and vehicle details fill the form; you then enter the chassis, engine and price.', FILTER_HTML+'<div class="v15count" id="bkCount"></div><div class="v15list" id="bkList"></div>');
 const BKS={mode:'range',from:'',to:'',month:'',q:''};
 const bkSync = bindSaved(bkDlg, BKS, ()=>renderBk());
@@ -40894,6 +40986,29 @@ $$('#bfSteps').addEventListener('click', e=>{
   bfPreview(); bfSteps();
 });
 $$('#bfSt').addEventListener('change', bfSteps);
+
+/* ----- find customer from a saved invoice (Mushak 6.3 and Others Money Receipt) ----- */
+const IVS={mode:'range',from:'',to:'',month:'',q:''};
+const ivDlg = v15dlg('ivDlg','Find customer from invoice','Pick a saved invoice. Its customer details fill the form; enter the chassis, engine and price for this record.', FILTER_HTML+'<div class="v15count" id="ivCount"></div><div class="v15list" id="ivList"></div>');
+const ivSync = bindSaved(ivDlg, IVS, ()=>renderIv());
+const ivRowHtml = r => '<div class="v15row"><span class="v15av">'+esc((String(r.customer||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase())+'</span>'
+  +'<div class="v15main"><b>'+esc(r.customer||'—')+'</b><small>'+esc(r.mobile||'—')+(((r.model||'')+' '+(r.variant||'')).trim()?' · <span class="v15veh">'+esc(((r.model||'')+' '+(r.variant||'')).trim())+'</span>':'')+'</small></div>'
+  +'<div class="v15meta"><span>'+esc(fmtDate(r.dateISO))+'</span><small>'+esc(r.refNo||'')+'</small></div>'
+  +'<div class="v15amtbox"><div class="v15amt">BDT '+inrf(r.amount)+'</div></div>'
+  +'<button type="button" class="primary v15use" data-iuse="'+esc(r.id)+'">Use this customer</button></div>';
+function renderIv(){ renderList(IVS, INV_CACHE||[], $$('#ivList'), $$('#ivCount'), ivRowHtml); }
+$$('#ivFind').addEventListener('click', async()=>{
+  ivDlg.showModal(); ivSync(); $$('#ivList').innerHTML='<p class="v15empty">Loading invoices…</p>';
+  try{ await loadSaved('inv', false); }catch(ex){ toast(friendly(ex),'err'); }
+  renderIv();
+});
+$$('#ivList').addEventListener('click', e=>{
+  const b=e.target.closest('[data-iuse]'); if(!b) return;
+  const r=(INV_CACHE||[]).find(x=>x.id===b.dataset.iuse); if(!r) return;
+  applyBooking({name:r.customer||'', mobile:r.mobile||'', model:r.model||'', variant:r.variant||'', ...((r.form&&r.form.f)||{})});
+  $$('#ivInfo').textContent='Customer loaded from invoice '+(r.refNo||'')+'. Enter the chassis, engine and price for this record.';
+  ivDlg.close(); toast('Customer loaded from invoice '+(r.refNo||''),'ok');
+});
 </script>
 </body>
 </html>
