@@ -1712,9 +1712,21 @@ dialog#histDlg.hwin .seg button.on{background:#15181c!important;background-image
 <div id="trackPage">
   <header class="tk-head"><div class="tk-w tk-hw"><div class="tk-brand"><span class="tk-badge" role="img" aria-label="Royal Enfield"></span><div><h1>Document Tracking</h1><p>Check the current status of your motorcycle's registration file.</p></div></div><span class="tk-wm" role="img" aria-label="Royal Enfield"></span><a class="tk-login" id="tkLogin" href="?login">Login</a></div></header>
   <main class="tk-w">
-    <p class="tk-msg" id="tkMsg" role="status"></p>
+    <form id="tkForm" class="tk-panel" novalidate>
+      <p class="tk-lead">Fill in <b>any two</b> of the boxes below.</p>
+      <div class="tk-grid">
+        <label><span>Invoice number (last 3 or 4 digits)</span><input id="tkIv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 401 or 1000"></label>
+        <label><span>Invoice date</span><input id="tkDt" type="date" autocomplete="off"></label>
+        <label><span>Motorcycle model</span><select id="tkModel"><option value="">Select model</option></select></label><label><span>Variant</span><select id="tkVar" disabled><option value="">Select model first</option></select></label>
+        <label><span>Mobile number</span><input id="tkMob" type="tel" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX"></label>
+        <label><span>Chassis number</span><input id="tkCh" autocomplete="off" placeholder="Enter chassis number"></label>
+        <label><span>Engine number</span><input id="tkEn" autocomplete="off" placeholder="Enter engine number"></label>
+      </div>
+      <div class="tk-act"><button class="tk-go" id="tkGo" type="submit">Search</button><button type="button" id="tkClear">Clear</button></div>
+      <p class="tk-msg" id="tkMsg" role="status"></p>
+    </form>
     <div id="tkOut"></div>
-    <p class="tk-foot">This private link shows your own file only. Please do not share it with others.</p>
+    <p class="tk-foot">Only exact details are matched.</p>
   </main>
 </div>
 <header class="top noprint">
@@ -1744,7 +1756,7 @@ dialog#histDlg.hwin .seg button.on{background:#15181c!important;background-image
   </aside>
   <section class="vatpage noprint" id="maPage" hidden><iframe id="maFrame" title="Marketing Activities – Bill to IFAD" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></section>
   <section class="vatpage noprint" id="brtaPage" hidden>
-    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="v16 v16-blue">+ Add file</button><button type="button" id="bfImp" class="v16 v16-green" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button></div>
+    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="v16 v16-blue">+ Add file</button><button type="button" id="bfImp" class="v16 v16-green" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button><button type="button" id="brtaCopy" class="v16 v16-purple">Copy public link</button><button type="button" id="brtaOpen" class="v16 v16-orange">Open public page</button></div>
     <div id="brtaMsg" class="brta-msg" hidden></div>
     <div id="brtaMain" hidden>
       <div class="bf-top"><input id="bfSearch" type="search" placeholder="Search invoice no, name, mobile, chassis, engine or registration no." autocomplete="off"><span id="bfCount"></span></div>
@@ -40442,7 +40454,7 @@ const mob10 = s => String(s||'').replace(/\D/g,'').slice(-10);
 const tkey = (t,a,b) => sha256hex('brta1|'+t+'|'+a+'|'+b).slice(0,40);
 const safeId = s => String(s).replace(/[^A-Za-z0-9_-]/g,'_');
 const publishable = f => !!f && !f.hidden;
-/* OLD public-search keys (two details together). Only used to remove old public copies. */
+/* public-search keys: any two details together, never one */
 const PUB_F=['iv3','iv4','dt','bk','mob','ch','en'];
 function pubVals(f){
   const d=String(f.inv||'').replace(/\D/g,''), m=mob10(f.mobile), ch=normT(f.chassis), en=normT(f.engine), v={};
@@ -40453,7 +40465,7 @@ function pubVals(f){
   return v;
 }
 function pairKey(a,va,b,vb){ return tkey('p.'+a+'.'+b, va, vb); }
-function legacyKeys(f){
+function searchKeys(f){
   const v=pubVals(f), present=PUB_F.filter(k=>v[k]), out=new Set();
   for(let x=0;x<present.length;x++) for(let y=x+1;y<present.length;y++) out.add(pairKey(present[x],v[present[x]],present[y],v[present[y]]));
   return [...out];
@@ -40463,7 +40475,8 @@ const newToken=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toSt
 function ensureToken(f){ if(!TOKEN_RE.test(f.shareToken||'')) f.shareToken=newToken(); return f.shareToken; }
 /* Private link model: a file is public under exactly one key, derived from its secret token (kept in the admin-only brta_files). */
 const tokenKey = t => sha256hex('brta2|'+t).slice(0,40);
-const pubKeys = f => TOKEN_RE.test((f&&f.shareToken)||'') ? [tokenKey(f.shareToken)] : [];
+const ownKey = f => TOKEN_RE.test((f&&f.shareToken)||'') ? tokenKey(f.shareToken) : '';
+const pubKeys = f => [...(ownKey(f)?[ownKey(f)]:[]), ...searchKeys(f)];
 function bfPathOf(f){ if(f.path) return f.path; if(f.st==='received') return 'collect'; if(['inspection','submitted','numbered','collected','delivered'].includes(f.st)) return 'process'; return ''; }
 function pubItem(f){
   const m=mob10(f.mobile);
@@ -40471,12 +40484,15 @@ function pubItem(f){
     mob:m?'*******'+m.slice(-3):'', reg:f.reg||'', dt:f.deliveredOn||'', rd:f.receivedOn||'', note:f.note||'', upd:f.updated||'', path:bfPathOf(f), rby:f.rcvBy||'', rbn:f.rcvName||'', rbm:mob10(f.rcvMob)?'*******'+mob10(f.rcvMob).slice(-3):'', sa:(f.log&&f.log.length)?f.log[f.log.length-1].at:'', log:(f.log||[]).map(l=>({st:l.st,at:l.at})) };
 }
 function pubPlan(b,id,f){
-  const sid2=safeId(id), next=publishable(f)?pubKeys(f):[], own=pubKeys(f)[0], old=Array.isArray(f.pubKeys)?f.pubKeys:[], item=pubItem(f);
+  const sid2=safeId(id), next=publishable(f)?pubKeys(f):[], own=ownKey(f), old=Array.isArray(f.pubKeys)?f.pubKeys:[], item=pubItem(f);
   for(const k of old) if(!next.includes(k)){
     if(k===own) b.set(doc(db,'brta_pub',k),{items:{}});   // the private doc holds this file only: empty it completely
-    else b.set(doc(db,'brta_pub',k),{items:{[sid2]:deleteField()}},{merge:true});   // old shared key: remove only this file
+    else b.set(doc(db,'brta_pub',k),{items:{[sid2]:deleteField()}},{merge:true});   // shared search key: remove only this file
   }
-  for(const k of next) b.set(doc(db,'brta_pub',k),{items:{[sid2]:item}});
+  for(const k of next){
+    if(k===own) b.set(doc(db,'brta_pub',k),{items:{[sid2]:item}});
+    else b.set(doc(db,'brta_pub',k),{items:{[sid2]:item}},{merge:true});   // other files share search keys: never overwrite them
+  }
   return next;
 }
 async function pubRecord(id, f){ const b=writeBatch(db); pubPlan(b,id,f); await withTimeout(b.commit(),15000); }
@@ -40783,7 +40799,7 @@ window.RDCloud = {save:cloudSave, history:openHistory};
    BRTA / Document Tracking (admin) and the public ?track page
    ============================================================ */
 const FORCE_PUB = /[?&]track(=|&|$)/.test(location.search), WANT_LOGIN = /[?&]login(=|&|$)/.test(location.search), BASE = location.href.split(/[?#]/)[0], RT = document.documentElement.classList;
-function trackUrl(token){ return BASE+'?track&t='+token; }
+function trackUrl(token){ return BASE+(token?'?track&t='+token:'?track'); }
 const gate = $$('#authGate');
 let agMode = 'load';
 function agMsg(t, ok){ const e=$$('#agMsg'); e.textContent=t||''; e.className='ag-msg'+(t?(ok?' ok':' err'):''); }
@@ -40894,7 +40910,7 @@ async function brtaFromInvoice(rec, opt={}){
   const base={inv:rec.refNo||'', date:rec.dateISO||'', name:rec.customer||'', mobile:rec.mobile||'', bike:((rec.model||'')+' '+(rec.variant||'')).trim(), chassis:rec.chassis||'', engine:rec.engine||'', booking:rec.booking||''};
   let f;
   if(cur.exists()) f={...cur.data(),...base};
-  else{ const at=nowISO(); f={...base, shareV:2, st:'pending', reg:'', deliveredOn:'', note:'', internal:'', hidden:false, created:at, log:[{st:'pending',at}]}; }
+  else{ const at=nowISO(); f={...base, shareV:3, st:'pending', reg:'', deliveredOn:'', note:'', internal:'', hidden:false, created:at, log:[{st:'pending',at}]}; }
   await saveFile(id,f);
   if(!cur.exists()) toast('Added to BRTA / Document Tracking: '+(base.name||base.inv),'ok');
   return true;
@@ -40978,28 +40994,23 @@ $$('#bfPubSel').onclick=()=>bfPubRun([...BSEL]);
 $$('#bfPubNow').onclick=()=>{ bfWantPub=true; $$('#bfForm').requestSubmit(); };
 $$('#bfUnpub').onclick=async()=>{ if(!bfId || !confirm('Remove this file from the public page so you can edit it?')) return; try{ await unpublishFile(bfId); bfd.close(); toast('Back to edit: removed from the public page','ok'); }catch(ex){ toast(friendly(ex),'err'); } };
 
-/* One-time clean-up per file: give it a token, remove every old searchable copy, and republish live files under the private key. */
+/* One-time step per file: give it a token and, if it is published, write it under the private key and the search keys. */
 let shareMigrated=false;
 async function migrateSharePublic(){
   if(shareMigrated || !BRTA_ADMIN) return; shareMigrated=true;
   const uid=UID; let failed=0, ex1=null;
-  for(const [id,src] of Object.entries(FILES).filter(([,f])=>f.shareV!==2)){
+  for(const [id,src] of Object.entries(FILES).filter(([,f])=>f.shareV!==3)){
     if(UID!==uid) return;
     try{
-      const f={...(FILES[id]||src)}, sid2=safeId(id); ensureToken(f);
-      const own=pubKeys(f)[0], live=isLive(f);
-      const olds=[...new Set([...(f.pubKeys||[]),...legacyKeys(f)])].filter(k=>k!==own);
-      const snaps=await Promise.all(olds.map(k=>getDoc(doc(db,'brta_pub',k))));
-      const b=writeBatch(db);
-      snaps.forEach((s,i)=>{ if(s.exists() && (s.data().items||{})[sid2]) b.set(doc(db,'brta_pub',olds[i]),{items:{[sid2]:deleteField()}},{merge:true}); });
-      const next=live?[own]:[];
-      if(live) b.set(doc(db,'brta_pub',own),{items:{[sid2]:pubItem(f)}});
-      b.set(doc(db,'brta_files',id),{shareToken:f.shareToken,shareV:2,pubKeys:next},{merge:true});
+      const f={...(FILES[id]||src)}; ensureToken(f);
+      const b=writeBatch(db), patch={shareToken:f.shareToken, shareV:3};
+      if(isLive(f)) patch.pubKeys=pubPlan(b,id,f);
+      b.set(doc(db,'brta_files',id),patch,{merge:true});
       await withTimeout(b.commit(),20000);
-      if(FILES[id]) FILES[id]={...FILES[id],shareToken:f.shareToken,shareV:2,pubKeys:next};
-    }catch(ex){ failed++; ex1=ex; console.error('share migration',id,ex); }
+      if(FILES[id]) FILES[id]={...FILES[id],...patch};
+    }catch(ex){ failed++; ex1=ex; console.error('share link setup',id,ex); }
   }
-  if(failed) toast(failed+' file(s) still have an old public copy. It will be retried next time. '+friendly(ex1),'err');
+  if(failed) toast(failed+' file(s) could not be updated. It will be retried next time. '+friendly(ex1),'err');
 }
 async function copyLinkText(u){
   try{ await navigator.clipboard.writeText(u); return true; }catch(e){}
@@ -41013,7 +41024,7 @@ async function copyLink(id){
   const live=isLive(f), link=trackUrl(ensureToken(f)), copied=await copyLinkText(link);
   try{
     if(!live) await bfPublish([id]);
-    else if(!(f.pubKeys||[]).includes(pubKeys(f)[0])){
+    else if(!(f.pubKeys||[]).includes(ownKey(f))){
       const b=writeBatch(db), next=pubPlan(b,id,f); b.set(doc(db,'brta_files',id),{shareToken:f.shareToken,pubKeys:next},{merge:true});
       await withTimeout(b.commit(),15000); f.pubKeys=next;
     }
@@ -41181,7 +41192,7 @@ $$('#bfForm').addEventListener('submit', async e=>{
     path: bfv('bfPath') || (st==='received'?'collect':(['inspection','submitted','numbered','collected','delivered'].includes(st)?'process':'')),
     rcvBy: rcvOn ? bfv('bfRcvBy') : '', rcvName: rcvOn ? bfv('bfRcvName').trim() : '', rcvMob: rcvOn ? bfv('bfRcvMob').trim() : '',
     created:old.created||at, log:(old.log||[]).slice()};
-  if(!bfId) f.shareV=2;
+  if(!bfId) f.shareV=3;
   if(!old.st || old.st!==st) f.log.push({st,at:bfv('bfStDate')||at});
   const b=$$('#bfSave'); b.disabled=true;
   try{
@@ -41198,6 +41209,8 @@ $$('#bfDelBtn').onclick=async()=>{
 };
 $$('#bfImp').onclick=()=>openInvPicker();
 
+$$('#brtaCopy').onclick=async()=>{ const u=trackUrl(); try{ await navigator.clipboard.writeText(u); }catch(e){ const t=document.createElement('textarea'); t.value=u; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(_){} t.remove(); } toast('Public link copied: '+u,'ok'); };
+$$('#brtaOpen').onclick=()=>window.open(trackUrl(),'_blank');
 
 /* ---------- public tracking page (?track) ---------- */
 {
@@ -41223,6 +41236,42 @@ $$('#bfImp').onclick=()=>openInvPicker();
       +rcv
       +'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></article>';
   }
+  let TK_SEQ=0;
+  async function find(){
+    const seq=++TK_SEQ;
+    T('#tkGo').disabled=false;
+    paint(T('#tkOut'), '');
+    const ivRaw=T('#tkIv').value.trim(), iv=ivRaw.replace(/\D/g,''), dt=T('#tkDt').value; const tm=T('#tkModel').value, tv=T('#tkVar').value;
+    if(tm && !tv){ say('Please select the variant of the motorcycle.','err'); return; }
+    const bk = tm&&tv ? normT(tm+' '+tv) : '';
+    const mobRaw=T('#tkMob').value, mob=mob10(mobRaw), ch=normT(T('#tkCh').value), en=normT(T('#tkEn').value);
+    if(ivRaw && iv.length!==3 && iv.length!==4){ say('Invoice number: please enter the last 3 or 4 digits (for example 401 or 1000).','err'); return; }
+    if(mobRaw.replace(/\D/g,'').length && mob.length!==10){ say('Please enter the full 11-digit mobile number.','err'); return; }
+    const filled=[iv,dt,bk,mob,ch,en].filter(Boolean).length;
+    if(filled<2){ say('Please fill in any two of the boxes, then press Search.','err'); return; }
+    const want={}; if(iv) want[iv.length===4?'iv4':'iv3']=iv; if(dt) want.dt=dt; if(bk) want.bk=bk; if(mob) want.mob=mob; if(ch) want.ch=ch; if(en) want.en=en;
+    const names=PUB_F.filter(k=>want[k]), keys=[];
+    for(let x=0;x<names.length;x++) for(let y=x+1;y<names.length;y++) keys.push(pairKey(names[x],want[names[x]],names[y],want[names[y]]));
+    T('#tkGo').disabled=true; say('Searching…');
+    paint(T('#tkOut'), '<div class="tk-skel" role="status" aria-label="Searching"><i></i><i></i><i></i></div>');
+    try{
+      const snaps=await Promise.all([...new Set(keys)].map(k=>getDoc(doc(db,'brta_pub',k)).catch(()=>null)));
+      if(seq!==TK_SEQ) return;   // a newer search has started: ignore this result
+      const seen={}; snaps.forEach(s=>{ if(s&&s.exists()){ const it=s.data().items||{}; Object.keys(it).forEach(k=>seen[k]=it[k]); } });
+      const list=Object.values(seen).filter(x=>{
+        if(want.iv3 || want.iv4){ const d=String(x.inv||'').replace(/\D/g,''); if(!d.endsWith(want.iv3||want.iv4)) return false; }
+        if(want.dt && String(x.date||'').slice(0,10)!==want.dt) return false;
+        if(want.bk && normT(x.bike)!==want.bk) return false;
+        if(want.ch && normT(x.ch)!==want.ch) return false;
+        if(want.en && normT(x.en)!==want.en) return false;
+        return true; });
+      if(!list.length){ paint(T('#tkOut'), ''); say('We could not find a file with these details. Please check them and try again.','err'); }
+      else{ say(list.length+' file'+(list.length>1?'s':'')+' found.','ok'); paint(T('#tkOut'), list.map(card).join('')); }
+    }catch(ex){ if(seq!==TK_SEQ) return; console.error(ex); paint(T('#tkOut'), ''); say('We could not complete the search right now. Please try again in a moment.','err'); }
+    if(seq===TK_SEQ) T('#tkGo').disabled=false;
+  }
+  T('#tkForm').addEventListener('submit',e=>{ e.preventDefault(); find(); });
+  T('#tkClear').addEventListener('click',()=>{ ['#tkIv','#tkDt','#tkModel','#tkMob','#tkCh','#tkEn'].forEach(s=>T(s).value=''); T('#tkVar').innerHTML='<option value="">Select model first</option>'; T('#tkVar').disabled=true; paint(T('#tkOut'), ''); say(''); });
   /* The page shows only the file that belongs to the token in the link: ?track&t=TOKEN */
   async function load(){
     const token=(new URLSearchParams(location.search).get('t')||'').toLowerCase(), out=T('#tkOut');
@@ -41240,7 +41289,7 @@ $$('#bfImp').onclick=()=>openInvPicker();
     }
   }
   T('#tkOut').addEventListener('click',e=>{ if(e.target.closest('[data-tk-retry]')) load(); });
-  if(FORCE_PUB) load();
+  if(FORCE_PUB && new URLSearchParams(location.search).has('t')){ T('#tkForm').hidden=true; T('#tkMsg').hidden=false; load(); }
 }
 
 /* ---------- sale report: profit + VAT-return text ---------- */
@@ -41428,7 +41477,7 @@ async function brtaBulkAdd(recs){
     const id=invId(rec); if(FILES[id]) continue;
     const at=nowISO();
     const base={inv:rec.refNo||'', date:rec.dateISO||'', name:rec.customer||'', mobile:rec.mobile||'', bike:((rec.model||'')+' '+(rec.variant||'')).trim(), chassis:rec.chassis||'', engine:rec.engine||'', booking:rec.booking||''};
-    const f={...base, shareToken:newToken(), shareV:2, st:'pending', reg:'', deliveredOn:'', note:'', internal:'', hidden:false, created:at, updated:at, log:[{st:'pending',at}]};
+    const f={...base, shareToken:newToken(), shareV:3, st:'pending', reg:'', deliveredOn:'', note:'', internal:'', hidden:false, created:at, updated:at, log:[{st:'pending',at}]};
     FILES[id]={...f};
     b.set(doc(db,'brta_files',id), bfClean(f)); ops+=1;
     added++;
@@ -41631,6 +41680,17 @@ $$('.hnav').addEventListener('click', e=>{
   if(b.dataset.hp==='mkt') repMkt();
   if(b.dataset.hp==='rec' && !RESULTS.length) runSearch();
 });
+
+/* ----- public tracking: motorcycle picker built from the app's model list ----- */
+(function initTkBike(){
+  const tm=$$('#tkModel'), tv=$$('#tkVar'); if(!tm||!tv) return;
+  tm.innerHTML='<option value="">Select model</option>'+Object.keys(MODELS).map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
+  tm.addEventListener('change', ()=>{
+    const vs=(MODELS[tm.value]&&MODELS[tm.value].variants)||[];
+    tv.innerHTML='<option value="">Select variant</option>'+vs.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+    tv.disabled=!tm.value;
+  });
+})();
 
 /* ===== History Report: init, exports and listeners ===== */
 function printHtml(html){
@@ -41864,7 +41924,7 @@ html.rd-track .kb-bar,html.rd-track .kb-live{display:none}
   const actions = {
     help: () => { openHelp(); return true; },
     search: () => {
-      const s = firstVis(['#bfSearch', '#hfQ']);
+      const s = firstVis(['#bfSearch', '#hfQ', '#tkIv']);
       if (s) { s.focus(); if (typeof s.select === 'function') s.select(); return true; }
       // No search box in this view: open History and focus its search instead.
       if (!clickFirst(['#btnHistory'])) return false;
