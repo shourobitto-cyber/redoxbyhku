@@ -23,8 +23,8 @@ service cloud.firestore {
       allow update: if isAdmin();
     }
 
-    // BRTA files: admin only
-    match /brta_files/{id}    { allow read, write: if isAdmin(); }
+    // BRTA files (root collection used by the BRTA tracker): admin only
+    match /brta_files/{id} { allow read, write: if isAdmin(); }
     match /brta_changes/{id}  { allow read, write: if isAdmin(); }
     match /brta_settings/{id} { allow read, write: if isAdmin(); }
 
