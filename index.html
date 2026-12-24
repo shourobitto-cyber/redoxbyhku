@@ -1563,6 +1563,7 @@ dialog#histDlg .hrow .ha button.del{color:#b42318;background:transparent;border:
 dialog#histDlg .hempty{padding:28px;text-align:center;color:var(--muted,#6b7280);border:1px dashed var(--line,#d4d8df);border-radius:12px}
 @media(max-width:700px){dialog#histDlg .hrow{grid-template-columns:1fr}dialog#histDlg .hrow .ha{flex-wrap:wrap}}
 
+dialog#histDlg:not([open]){display:none!important}
 dialog#histDlg.hwin{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;box-shadow:none;background:var(--surface,#fff);color:var(--ink,#111)}
 dialog#histDlg.hwin .hh{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line,#e5e7eb);background:var(--surface,#fff);flex:0 0 auto}
 dialog#histDlg.hwin .hh h3{margin:0;font-size:19px;font-weight:750}
@@ -1643,6 +1644,17 @@ dialog#histDlg.hwin .vr-list{max-height:58vh;overflow:auto;border:1px solid var(
 dialog#histDlg.hwin .vr-row{display:grid;grid-template-columns:24px minmax(0,1fr) 104px 116px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2,#eef0f3);cursor:pointer}
 dialog#histDlg.hwin .vr-row:hover{background:var(--surface-2,#f6f7f9)}
 dialog#histDlg.hwin .vr-row.off{opacity:.45}
+dialog#histDlg.hwin .pp-stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+dialog#histDlg.hwin .pp-tile{background:var(--surface-2,#f6f7f9);border:1px solid var(--line,#e3e6eb);border-radius:12px;padding:10px 14px;min-width:120px}
+dialog#histDlg.hwin .pp-tile b{display:block;font-size:20px}
+dialog#histDlg.hwin .pp-tile span{font-size:12px;color:var(--mut,#6b7280)}
+dialog#histDlg.hwin .bst{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;color:#374151}
+dialog#histDlg.hwin .bst[data-cls="pending"]{background:#fff4d6;color:#8a5a00}
+dialog#histDlg.hwin .bst[data-cls="ready"],dialog#histDlg.hwin .bst[data-cls="received"]{background:#e0ecff;color:#1d4ed8}
+dialog#histDlg.hwin .bst[data-cls="delivered"],dialog#histDlg.hwin .bst[data-cls="collected"]{background:#dcfce7;color:#166534}
+dialog#histDlg.hwin .bst[data-cls="none"]{background:#f1f1f1;color:#666}
+dialog#histDlg.hwin .vr-bs{display:inline-block;margin-top:3px;font-style:normal}
+
 dialog#histDlg.hwin .vr-row input{width:16px;height:16px;accent-color:#c8102e;margin:0}
 dialog#histDlg.hwin .vr-c b{display:block;font-size:13.5px;font-weight:700}
 dialog#histDlg.hwin .vr-c small{color:var(--muted,#6b7280);font-size:12px}
@@ -40243,6 +40255,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       <button type="button" class="on" data-hp="rec"><b>Records</b><small>All saved, filter by year or date</small></button>
       <button type="button" data-hp="sales"><b>Sales report</b><small>All invoices, Excel &amp; PDF</small></button>
       <button type="button" data-hp="vat"><b>VAT return</b><small>Pick bikes, copy the text</small></button>
+      <button type="button" data-hp="paper"><b>BRTA paper status</b><small>Sold bikes and file status by month</small></button>
+      <button type="button" data-hp="mkt"><b>Marketing report</b><small>Bills from Marketing Activities</small></button>
       <button type="button" data-hp="imp"><b>Import old data</b><small>Records from before login</small></button>
     </nav>
     <main class="hmain">
@@ -40294,6 +40308,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div class="ctl-row"><button type="button" class="v16 v16-blue" id="hvrCopy" disabled>Copy text</button><button type="button" id="hvrDl" disabled>Download .txt</button></div>
           </div>
         </div>
+      </section>
+      <section class="hpane" data-pane="paper">
+        <div class="hpt"><h4>BRTA paper status of sold bikes</h4><p>Every bike sold in the month, with its current status from BRTA / Document Tracking.</p></div>
+        <div class="ctl-row"><label>Year<input id="ppY" list="hfYearList" autocomplete="off"></label><label>Month<select id="ppM"></select></label></div>
+        <div class="repinfo" id="ppInfo"></div>
+        <div class="pp-stats" id="ppStats"></div>
+        <div class="pp-list" id="ppList"></div>
+      </section>
+      <section class="hpane" data-pane="mkt">
+        <div class="hpt"><h4>Marketing report</h4><p>Bills from Marketing Activities (Bill to IFAD) for the chosen month, with expenses, IFAD contribution and dealer share.</p></div>
+        <div class="ctl-row"><label>Year<input id="mkY" list="hfYearList" autocomplete="off"></label><label>Month<select id="mkM"></select></label></div>
+        <div class="repinfo" id="mkInfo"></div>
+        <div class="pp-stats" id="mkStats"></div>
+        <div class="pp-list" id="mkList"></div>
       </section>
       <section class="hpane" data-pane="imp">
         <div class="hpt"><h4>Import old records</h4><p>One-time import of records saved before login was added.</p></div>
@@ -41010,7 +41038,7 @@ function vrSync(){
 }
 function renderVrList(){
   const el=$$('#vrList'), rows=vrPeriodRows();
-  el.innerHTML = rows.length ? rows.map(r=>{ const off=VR.off.has(r.id); return '<label class="vr-row'+(off?' off':'')+'"><input type="checkbox" data-vp="'+esc(r.id)+'"'+(off?'':' checked')+'><span class="vr-c"><b>'+esc(r.customer||'—')+'</b><small>'+esc(r.chassis||'no chassis')+'</small></span><span class="vr-d">'+esc(fmtDate(r.dateISO))+'</span><span class="vr-a">BDT '+inrf(r.amount)+'</span></label>'; }).join('')
+  el.innerHTML = rows.length ? rows.map(r=>{ const off=VR.off.has(r.id); return '<label class="vr-row'+(off?' off':'')+'"><input type="checkbox" data-vp="'+esc(r.id)+'"'+(off?'':' checked')+'><span class="vr-c"><b>'+esc(r.customer||'—')+'</b><small>'+esc(r.chassis||'no chassis')+'</small>'+(BRTA_IDX?'<em class="vr-bs">'+brtaStatusHTML(brtaFor(r,BRTA_IDX))+'</em>':'')+'</span><span class="vr-d">'+esc(fmtDate(r.dateISO))+'</span><span class="vr-a">BDT '+inrf(r.amount)+'</span></label>'; }).join('')
     : '<p class="hempty">No bike sales in this period.</p>';
   const inc=rows.filter(r=>!VR.off.has(r.id)).length;
   $$('#vrCount').textContent = inc+' of '+rows.length+' selected';
@@ -41020,6 +41048,7 @@ function repVr(){
   const ta=$$('#hvrTxt'), info=$$('#hvrInfo'); if(!ta) return;
   if(!ALLREC){ info.textContent='Loading saved sales…'; ensureAll().then(()=>repVr()).catch(ex=>{ info.textContent='Could not load: '+friendly(ex); }); return; }
   vrSync(); renderVrList();
+  if(!BRTA_IDX) brtaIndex().then(()=>renderVrList()).catch(()=>{});
   const rows=vrRows(), v=vatReturn(rows,salesPct());
   ta.value=v.text; $$('#hvrCopy').disabled=$$('#hvrDl').disabled=!v.n;
   const lbl = VR.mode==='month' ? MN[VR.m-1]+' '+VR.y : VR.mode==='date' ? (VR.from?fmtDate(VR.from):'start')+' to '+(VR.to?fmtDate(VR.to):'latest') : 'all saved sales';
@@ -41236,12 +41265,105 @@ $$('#ivList').addEventListener('click', e=>{
 });
 
 /* ----- Saved history: left menu switches one pane at a time ----- */
+/* ---------- History Report: BRTA paper status of sold bikes + Marketing report ---------- */
+const PP={y:String(new Date().getFullYear()), m:new Date().getMonth()+1};
+const MK={y:String(new Date().getFullYear()), m:new Date().getMonth()+1};
+let BRTA_IDX=null, BRTA_T=0, MKT=null, MKT_T=0;
+function fillMonth(sel, val){ if(!sel.options.length) sel.innerHTML=MN.map((n,i)=>'<option value="'+(i+1)+'">'+n+'</option>').join(''); sel.value=String(val); }
+async function brtaIndex(force){
+  if(!force && BRTA_IDX && Date.now()-BRTA_T<60000) return BRTA_IDX;
+  const snap=await getDocs(collection(db,'brta_files'));
+  const byCh=new Map(), byInv=new Map();
+  snap.docs.forEach(d=>{ const f=d.data(); if(f.hidden) return; const c=normT(f.chassis), i=String(f.inv||'').replace(/\D/g,''); if(c) byCh.set(c,f); if(i) byInv.set(i,f); });
+  BRTA_IDX={byCh,byInv}; BRTA_T=Date.now(); return BRTA_IDX;
+}
+function brtaFor(r, idx){
+  if(!idx) return null;
+  const c=normT(r.chassis); if(c && idx.byCh.has(c)) return idx.byCh.get(c);
+  const i=String(r.refNo||'').replace(/\D/g,''); if(i && idx.byInv.has(i)) return idx.byInv.get(i);
+  return null;
+}
+function brtaStatusHTML(f){
+  if(!f) return '<span class="bst" data-cls="none">Not in tracking</span>';
+  const k=f.st||'pending', s=BSTM[k]||BSTM.pending, idx=Math.max(0,BFLOW.indexOf(k==='received'?'ready':k));
+  return '<span class="bst" data-cls="'+esc(s.cls)+'">'+esc(s.t)+'</span> <small>step '+(idx+1)+' of '+BFLOW.length+'</small>';
+}
+function ppRows(){ const ym=PP.y+'-'+String(PP.m).padStart(2,'0'); return vrBase().filter(r=>String(r.dateISO||'').startsWith(ym)); }
+async function repPaper(){
+  const pane=document.querySelector('.hpane[data-pane="paper"]'); if(!pane||!pane.classList.contains('on')) return;
+  const info=$$('#ppInfo'), stats=$$('#ppStats'), list=$$('#ppList');
+  fillMonth($$('#ppM'),PP.m); $$('#ppY').value=PP.y;
+  if(!ALLREC){ info.textContent='Loading saved sales…'; ensureAll().then(()=>repPaper()).catch(ex=>{ info.textContent='Could not load: '+friendly(ex); }); return; }
+  const label=MN[PP.m-1]+' '+PP.y, rows=ppRows();
+  let idx=null, note='';
+  try{ idx=await brtaIndex(); }catch(ex){ note=' · BRTA status not available (admin sign-in needed)'; }
+  if(!rows.length){ info.textContent='No bike sales in '+label+'.'; stats.innerHTML=''; list.innerHTML=''; return; }
+  const data=rows.map(r=>({r, f:brtaFor(r,idx)})), cnt={};
+  data.forEach(x=>{ const k=x.f?(x.f.st||'pending'):'none'; cnt[k]=(cnt[k]||0)+1; });
+  const tiles=[['Bikes sold',rows.length]];
+  if(idx) Object.keys(cnt).forEach(k=>tiles.push([k==='none'?'Not in tracking':(BSTM[k]||BSTM.pending).t, cnt[k]]));
+  stats.innerHTML=tiles.map(t=>'<div class="pp-tile"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span></div>').join('');
+  info.textContent=rows.length+' bike(s) sold in '+label+note;
+  list.innerHTML='<table><thead><tr><th>Sold on</th><th>Customer</th><th>Bike</th><th>Chassis</th><th>Invoice</th><th>BRTA paper status</th><th>Last update</th></tr></thead><tbody>'
+    +data.map(({r,f})=>'<tr><td>'+esc(fmtDate(r.dateISO))+'</td><td>'+esc(r.customer||'—')+'</td><td>'+esc([r.model,cv(r.variant)].filter(Boolean).join(' - '))+'</td><td>'+esc(r.chassis||'')+'</td><td>'+esc(r.refNo||'')+'</td><td>'+(idx?brtaStatusHTML(f):'<span class="bst" data-cls="none">—</span>')+'</td><td>'+esc(f&&f.updated?fmtDate(f.updated.slice(0,10)):'')+'</td></tr>').join('')
+    +'</tbody></table>';
+}
+async function mktLoad(){
+  if(MKT && Date.now()-MKT_T<60000) return MKT;
+  if(!UID) throw new Error('Please sign in first.');
+  const snap=await getDocs(collection(db,'users',UID,'ma_bills'));
+  MKT=snap.docs.map(d=>({id:d.id,...d.data()})); MKT_T=Date.now(); return MKT;
+}
+const mktNum=v=>{ if(v===''||v==null) return 0; const n=Number(String(v).replace(/,/g,'').trim()); return Number.isFinite(n)?n:0; };
+const mktR2=x=>Math.round((x+Number.EPSILON)*100)/100;
+function mktTotals(b){
+  let amount=0, ifad=0, dealer=0;
+  (b.lines||[]).forEach(l=>{
+    const a = l.type==='refreshment' ? mktR2((l.items||[]).reduce((s,i)=>s+mktNum(i.qty)*mktNum(i.unit),0))
+            : l.type==='transport' ? mktR2((l.items||[]).reduce((s,i)=>s+mktNum(i.amount),0))
+            : mktR2(mktNum(l.qty)*mktNum(l.unit));
+    amount+=a; ifad+=mktNum(l.ifad); dealer+=(l.dealer===''||l.dealer==null)?a:mktNum(l.dealer);
+  });
+  return {amount:mktR2(amount), ifad:mktR2(ifad), dealer:mktR2(dealer)};
+}
+function mktRows(){
+  const ym=MK.y+'-'+String(MK.m).padStart(2,'0'), mn=MN[MK.m-1].toLowerCase();
+  return (MKT||[]).filter(b=>{ const p=String(b.period||'').toLowerCase(); return p ? (p.includes(mn)&&p.includes(MK.y)) : String(b.created_at||'').startsWith(ym); })
+    .sort((a,b)=>String(a.period||'').localeCompare(String(b.period||'')) || (Number(a.id)||0)-(Number(b.id)||0));
+}
+async function repMkt(){
+  const pane=document.querySelector('.hpane[data-pane="mkt"]'); if(!pane||!pane.classList.contains('on')) return;
+  const info=$$('#mkInfo'), stats=$$('#mkStats'), list=$$('#mkList');
+  fillMonth($$('#mkM'),MK.m); $$('#mkY').value=MK.y;
+  info.textContent='Loading marketing bills…';
+  try{ await mktLoad(); }catch(ex){ info.textContent='Could not load: '+friendly(ex); stats.innerHTML=''; list.innerHTML=''; return; }
+  const label=MN[MK.m-1]+' '+MK.y, rows=mktRows();
+  if(!rows.length){ info.textContent='No marketing bills for '+label+'.'; stats.innerHTML=''; list.innerHTML=''; return; }
+  const bills=rows.map(b=>({b, t:mktTotals(b)}));
+  const sum=k=>mktR2(bills.reduce((s,x)=>s+x.t[k],0)), byStatus={};
+  bills.forEach(x=>{ const k=x.b.status||'NOT YET READY'; byStatus[k]=(byStatus[k]||0)+1; });
+  const tiles=[['Bills',rows.length],['Total expenses','BDT '+inrf(sum('amount'))],['IFAD contribution','BDT '+inrf(sum('ifad'))],['Dealer share','BDT '+inrf(sum('dealer'))]];
+  Object.keys(byStatus).forEach(k=>tiles.push([k,byStatus[k]]));
+  stats.innerHTML=tiles.map(t=>'<div class="pp-tile"><b>'+esc(String(t[1]))+'</b><span>'+esc(t[0])+'</span></div>').join('');
+  info.textContent=rows.length+' bill(s) for '+label+' · matched by event period';
+  list.innerHTML='<table><thead><tr><th>Bill</th><th>Event</th><th>Category</th><th>Status</th><th class="r">Amount</th><th class="r">IFAD</th><th class="r">Dealer</th></tr></thead><tbody>'
+    +bills.map(({b,t})=>'<tr><td>UR-'+esc(String(b.id).padStart(4,'0'))+'</td><td>'+esc(b.title1||b.period||'')+'</td><td>'+esc(b.category||'')+'</td><td>'+esc(b.status||'')+'</td><td class="r">BDT '+inrf(t.amount)+'</td><td class="r">BDT '+inrf(t.ifad)+'</td><td class="r">BDT '+inrf(t.dealer)+'</td></tr>').join('')
+    +'</tbody><tfoot><tr><td colspan="4">Total · '+rows.length+' bill(s)</td><td class="r">BDT '+inrf(sum('amount'))+'</td><td class="r">BDT '+inrf(sum('ifad'))+'</td><td class="r">BDT '+inrf(sum('dealer'))+'</td></tr></tfoot></table>';
+}
+$$('#ppY').value=PP.y; $$('#mkY').value=MK.y;
+$$('#ppY').addEventListener('change', e=>{ const v=String(e.target.value||'').trim(); if(/^\d{4}$/.test(v)){ PP.y=v; repPaper(); } });
+$$('#ppM').addEventListener('change', e=>{ PP.m=Number(e.target.value); repPaper(); });
+$$('#mkY').addEventListener('change', e=>{ const v=String(e.target.value||'').trim(); if(/^\d{4}$/.test(v)){ MK.y=v; repMkt(); } });
+$$('#mkM').addEventListener('change', e=>{ MK.m=Number(e.target.value); repMkt(); });
+
 $$('.hnav').addEventListener('click', e=>{
   const b=e.target.closest('[data-hp]'); if(!b) return;
   document.querySelectorAll('.hnav [data-hp]').forEach(x=>x.classList.toggle('on', x===b));
   document.querySelectorAll('.hpane').forEach(p=>p.classList.toggle('on', p.dataset.pane===b.dataset.hp));
   if(b.dataset.hp==='sales') repInfo();
   if(b.dataset.hp==='vat') repVr();
+  if(b.dataset.hp==='paper') repPaper();
+  if(b.dataset.hp==='mkt') repMkt();
   if(b.dataset.hp==='rec' && !RESULTS.length) runSearch();
 });
 
