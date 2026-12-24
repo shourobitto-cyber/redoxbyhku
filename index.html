@@ -40159,7 +40159,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('#vatFloat [data
   const fr=()=>$('vatFrame'), idoc=()=>{ try{ return fr().contentDocument; }catch(e){ return null; } };
   const narrow=()=>{ const f=fr(); return !!f && f.clientWidth>0 && f.clientWidth<=760; };
   const upd=()=>{ document.body.classList.toggle('pf-on', typeof MODE!=='undefined' && MODE==='vat' && narrow()); if(!document.body.classList.contains('pf-on')) document.body.classList.remove('pf-open'); };
-  addEventListener('resize',upd); setInterval(upd,700);
+  addEventListener('resize',upd);
+  // Event-driven instead of a permanent 700 ms timer: re-check when the VAT frame resizes, loads, or a mode button is clicked.
+  const vf=$('vatFrame'); if(vf) vf.addEventListener('load',upd);
+  if(vf&&'ResizeObserver' in window) new ResizeObserver(upd).observe(vf);
+  const modes=$('modes'); if(modes) modes.addEventListener('click',()=>setTimeout(upd,0));
+  upd();
   const g=id=>{ const d=idoc(); return d&&d.getElementById(id); };
   const mirror=()=>{ const p=g('profitInput'); if(p) $('pfPct').value=p.value; const r=g('ppResult'); $('pfRes').textContent=r?r.textContent.replace(/\s*\(applied.*\)/,''):''; };
   const open=o=>{ if(o) mirror(); document.body.classList.toggle('pf-open',o); };
