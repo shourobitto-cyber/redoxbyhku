@@ -40171,11 +40171,18 @@ function pubPlan(b,id,f){
   return next;
 }
 async function pubRecord(id, f){ const b=writeBatch(db); pubPlan(b,id,f); await withTimeout(b.commit(),15000); }
+/* Marketing Activities and other iframe pages have their own "Object"; Firestore accepts only this window's plain objects */
+const ownData = v => {
+  if(Array.isArray(v)) return Array.from(v, ownData);
+  if(v && typeof v==='object'){ const p=Object.getPrototypeOf(v); if(p===Object.prototype || p===null || Object.getPrototypeOf(p)===null){ const o={}; for(const k of Object.keys(v)) o[k]=ownData(v[k]); return o; } }
+  return v;
+};
 window.RD_FB = {
   auth, db, uid:()=>UID, email:()=>UEMAIL,
   col:(...p)=>collection(db,'users',UID,...p), docRef:(...p)=>doc(db,'users',UID,...p),
   colRoot:(...p)=>collection(db,...p), docRoot:(...p)=>doc(db,...p),
-  setDoc, getDoc, getDocs, deleteDoc, onSnapshot, runTransaction:fn=>runTransaction(db,fn),
+  setDoc:(r,d,o)=> o ? setDoc(r,ownData(d),ownData(o)) : setDoc(r,ownData(d)), getDoc, getDocs, deleteDoc, onSnapshot,
+  runTransaction:fn=>runTransaction(db, tx=>fn({get:r=>tx.get(r), set:(r,d,o)=> o ? tx.set(r,ownData(d),ownData(o)) : tx.set(r,ownData(d)), update:(r,d)=>tx.update(r,ownData(d)), delete:r=>tx.delete(r)})),
   pubRecord,
   warn:m=>toast(m,'err'), friendly:e=>friendly(e)
 };
