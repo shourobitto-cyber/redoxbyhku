@@ -1244,6 +1244,21 @@ html:has(header.top.hide) #stepsNav{top:0}
 #maFrame{height:calc(100vh - var(--hdr,62px) - 24px)!important;height:calc(100dvh - var(--hdr,62px) - 24px)!important;min-height:560px}
 @media(max-width:1279px){ #maFrame{height:calc(100vh - var(--hdr,54px) - var(--nav-h,64px) - 28px)!important;height:calc(100dvh - var(--hdr,54px) - var(--nav-h,64px) - 28px)!important}
   .modes .msub,.modes .ml{display:none} .modes .ms{display:inline} }
+
+.tk-paths{display:grid;gap:10px;margin:12px 0}
+.tk-path{border:1px solid #e3e6eb;border-radius:12px;padding:12px 14px;background:#fafbfc}
+.tk-path b{display:block;margin-bottom:4px}
+.tk-path small{color:#6b7280}
+.tk-pth-h{margin:0;font-weight:600}
+.tk-pathnow{margin:10px 0;padding:10px 12px;border-radius:10px;background:#eef6ff}
+.tk-rcv{margin:10px 0;padding:10px 12px;border-radius:10px;background:#f1f8f2}
+.bf-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:6px 0}
+.bf-pub-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bf-ps{font-size:12px;font-weight:600;display:block;margin-top:3px}
+.ps-live{color:#166534}.ps-todo{color:#b45309}.ps-hidden{color:#6b7280}
+.bf-sel{font-size:12px;display:inline-flex;gap:4px;align-items:center;margin-bottom:2px}
+.bf-pubbtn{background:#1d4ed8!important;color:#fff!important}
+.hrow .ty.brta{color:#1d4ed8;border-color:#93b4f0}.hrow .ty.mkt{color:#7a3d9c;border-color:#c39ad8}
 </style>
 <style id="v3css">
 /* ===== v11: login gate, BRTA page, public tracking page, history extras ===== */
@@ -1731,11 +1746,13 @@ dialog#histDlg.hwin .seg button.on{background:#15181c!important;background-image
   </aside>
   <section class="vatpage noprint" id="maPage" hidden><iframe id="maFrame" title="Marketing Activities – Bill to IFAD" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe></section>
   <section class="vatpage noprint" id="brtaPage" hidden>
-    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="v16 v16-blue">+ Add file</button><button type="button" id="bfImp" class="v16 v16-green" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button><button type="button" id="brtaCopy" class="v16 v16-purple">Copy public link</button><button type="button" id="brtaOpen" class="v16 v16-orange">Open public page</button><button type="button" id="brtaRe" class="v16 v16-teal" title="Rebuild the public search data from all files">Republish public data</button></div>
+    <div id="brtaBar" hidden><b>BRTA / Document Tracking</b><span class="sp"></span><button type="button" id="bfAdd" class="v16 v16-blue">+ Add file</button><button type="button" id="bfImp" class="v16 v16-green" title="Add every invoice you saved earlier that is not in this list yet">Add from saved invoices</button><button type="button" id="brtaCopy" class="v16 v16-purple">Copy public link</button><button type="button" id="brtaOpen" class="v16 v16-orange">Open public page</button><button type="button" id="brtaRe" class="v16 v16-teal" title="Deletes and rebuilds all public search data. Normally not needed: use Publish in the list instead.">Rebuild public data (advanced)</button></div>
     <div id="brtaMsg" class="brta-msg" hidden></div>
     <div id="brtaMain" hidden>
       <div class="bf-top"><input id="bfSearch" type="search" placeholder="Search invoice no, name, mobile, chassis, engine or registration no." autocomplete="off"><span id="bfCount"></span></div>
       <div id="bfChips" class="bf-chips"></div>
+      <div class="bf-legend"><span class="bf-ps ps-live">● Live on public page</span><span class="bf-ps ps-todo">● Needs publishing (saved, not yet on the public page)</span><span class="bf-ps ps-hidden">● Hidden from public</span></div>
+      <div class="bf-pub-bar"><label class="bf-sel"><input type="checkbox" id="bfSelAll"> Select all shown</label><span id="bfPubInfo"></span><span class="sp"></span><button type="button" id="bfPubSel" class="v16 v16-blue" disabled>Publish selected (0)</button><button type="button" id="bfPubAll" class="v16 v16-green">Publish all changes</button></div>
       <div id="bfList" class="bf-list"></div>
     </div>
     <dialog id="bfDlg"><form id="bfForm" method="dialog" novalidate>
@@ -1753,7 +1770,9 @@ dialog#histDlg.hwin .seg button.on{background:#15181c!important;background-image
         <label class="bf-st">Date of this status change<input type="date" id="bfStDate"></label>
         <label id="bfRegRow" hidden>Registration number<input id="bfReg" placeholder="e.g. LA-13-3565" autocomplete="off"></label>
         <label id="bfDelivRow" hidden>Delivery date<input id="bfDeliv" type="date"></label>
-        <label id="bfRecvRow" hidden>Date received by customer<input id="bfRecv" type="date"></label>
+        <label class="bf-wide" id="bfPathRow" hidden>Which path does this file take now? <small>(choose after the file is ready)</small><select id="bfPath"><option value="">Not decided yet</option><option value="collect">Path 1 · Customer collects the file from the showroom</option><option value="process">Path 2 · Showroom completes the registration</option></select></label>
+        <div class="bf-wide" id="bfRcvRow" hidden><b>Who received the file</b><label>Received by<select id="bfRcvBy"><option value="customer">The customer himself/herself</option><option value="behalf">Someone on behalf of the customer</option></select></label><label>Name of the person<input id="bfRcvName" autocomplete="off"></label><label>Mobile number<input id="bfRcvMob" type="tel" autocomplete="off"></label></div>
+        <label id="bfRecvRow" hidden>Date the customer received the file<input id="bfRecv" type="date"></label>
         <label class="bf-wide">Note for the customer <small>(optional, shown on the public page)</small><input id="bfNote" autocomplete="off"></label>
         <label class="bf-wide">Internal note <small>(admin only, never shown)</small><input id="bfInt" autocomplete="off"></label>
         <label class="bf-chk"><input id="bfHide" type="checkbox"> Hide this file from the public search</label>
@@ -1761,7 +1780,7 @@ dialog#histDlg.hwin .seg button.on{background:#15181c!important;background-image
       <div id="bfPrev" class="bf-prev"></div>
       <div id="bfLog" class="bf-log"></div>
       <p id="bfErr" class="bf-err" role="alert"></p>
-      <div class="bf-act"><button type="button" id="bfDelBtn" class="danger" hidden>Delete</button><span class="sp"></span><button type="button" id="bfCancel">Cancel</button><button type="submit" id="bfSave" class="primary">Save &amp; publish</button></div>
+      <div class="bf-act"><button type="button" id="bfDelBtn" class="danger" hidden>Delete</button><span class="sp"></span><button type="button" id="bfCancel">Cancel</button><button type="submit" id="bfSave" class="primary">Save</button></div>
     </form></dialog>
   </section>
   <section class="vatpage noprint" id="vatPage" hidden><iframe id="vatFrame" title="Royal Enfield Price and VAT calculator" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals allow-popups"></iframe></section>
@@ -40266,7 +40285,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <div><label for="hfYear">Year</label><input id="hfYear" list="hfYearList" placeholder="All" autocomplete="off"><datalist id="hfYearList"><option value="All"></option><option value="2024"></option><option value="2025"></option><option value="2026"></option><option value="2027"></option></datalist></div>
     <div><label for="hfMonth">Month</label><select id="hfMonth"></select></div>
     <div><label for="hfDate">Specific date <small style="font-weight:500;color:var(--faint)">(optional)</small></label><div class="hdate"><input id="hfDate" type="date"><button type="button" class="ghost" id="hfDateClr" title="Clear date" aria-label="Clear date">&times;</button></div></div>
-    <div><label for="hfType">Type</label><select id="hfType"><option value="">All types</option><option value="inv">Invoice</option><option value="mk">Mushak 6.3</option><option value="omr">Money Receipt</option><option value="vat">VAT Calc</option></select></div>
+    <div><label for="hfType">Type</label><select id="hfType"><option value="">All types</option><option value="inv">Invoice</option><option value="mk">Mushak 6.3</option><option value="omr">Money Receipt</option><option value="vat">VAT Calc</option><option value="brta">BRTA file</option><option value="mkt">Marketing bill</option></select></div>
     <div class="hq"><label for="hfQ">Search name / chassis / invoice no / mobile</label><input id="hfQ" placeholder="optional"></div>
     <button class="primary" id="hfGo">Search</button>
   </div>
@@ -40428,10 +40447,11 @@ function pubKeys(f){
   for(let x=0;x<present.length;x++) for(let y=x+1;y<present.length;y++) out.add(pairKey(present[x],v[present[x]],present[y],v[present[y]]));
   return [...out];
 }
+function bfPathOf(f){ if(f.path) return f.path; if(f.st==='received') return 'collect'; if(['inspection','submitted','numbered','collected','delivered'].includes(f.st)) return 'process'; return ''; }
 function pubItem(f){
   const m=mob10(f.mobile);
   return { st:f.st||'pending', name:f.name||'', inv:f.inv||'', date:f.date||'', bike:f.bike||'', ch:f.chassis||'', en:f.engine||'',
-    mob:m?'*******'+m.slice(-3):'', reg:f.reg||'', dt:f.deliveredOn||'', rd:f.receivedOn||'', note:f.note||'', upd:f.updated||'', sa:(f.log&&f.log.length)?f.log[f.log.length-1].at:'', log:(f.log||[]).map(l=>({st:l.st,at:l.at})) };
+    mob:m?'*******'+m.slice(-3):'', reg:f.reg||'', dt:f.deliveredOn||'', rd:f.receivedOn||'', note:f.note||'', upd:f.updated||'', path:bfPathOf(f), rby:f.rcvBy||'', rbn:f.rcvName||'', rbm:mob10(f.rcvMob)?'*******'+mob10(f.rcvMob).slice(-3):'', sa:(f.log&&f.log.length)?f.log[f.log.length-1].at:'', log:(f.log||[]).map(l=>({st:l.st,at:l.at})) };
 }
 const PREV = {};
 const seedPrev = (id,f) => { if(!(id in PREV)) PREV[id]=publishable(f)?pubKeys(f):[]; };
@@ -40441,15 +40461,20 @@ function pubOps(b, id, f){
   for(const k of next) b.set(doc(db,'brta_pub',k),{items:{[sid2]:item}},{merge:true});
   PREV[id]=next; return next.length;
 }
-async function pubRecord(id, f){ const b=writeBatch(db); pubOps(b,id,f); await b.commit(); }
+function pubPlan(b,id,f){
+  const sid2=safeId(id), next=publishable(f)?pubKeys(f):[], old=Array.isArray(f.pubKeys)?f.pubKeys:[], item=pubItem(f);
+  for(const k of old) if(!next.includes(k)) b.set(doc(db,'brta_pub',k),{items:{[sid2]:deleteField()}},{merge:true});
+  for(const k of next) b.set(doc(db,'brta_pub',k),{items:{[sid2]:item}},{merge:true});
+  return next;
+}
+async function pubRecord(id, f){ const b=writeBatch(db); pubPlan(b,id,f); await withTimeout(b.commit(),15000); }
 async function brtaRepublish(){
   const [cs,ps]=await Promise.all([getDocs(collection(db,'brta_files')),getDocs(collection(db,'brta_pub'))]);
   let b=writeBatch(db), ops=0, n=0;
   const flush=async()=>{ if(ops){ await b.commit(); b=writeBatch(db); ops=0; } };
   for(const d of ps.docs){ b.delete(doc(db,'brta_pub',d.id)); if(++ops>=400) await flush(); }
   await flush();
-  Object.keys(PREV).forEach(k=>delete PREV[k]);
-  for(const d of cs.docs){ const f=d.data(); if(publishable(f)){ ops+=pubOps(b,d.id,f); n++; } if(ops>=400) await flush(); }
+  for(const d of cs.docs){ const f={...d.data(), pubKeys:[]}; const next=pubPlan(b,d.id,f); b.set(doc(db,'brta_files',d.id),{pubKeys:next,pubUpd:f.updated||''},{merge:true}); ops+=next.length*2+2; if(next.length) n++; if(ops>=400) await flush(); }
   await flush(); return n;
 }
 window.RD_FB = {
@@ -40461,7 +40486,7 @@ window.RD_FB = {
   warn:m=>toast(m,'err'), friendly:e=>friendly(e)
 };
 const $$ = s => document.querySelector(s);
-const TYPES = {inv:'Invoice', mk:'Mushak 6.3', omr:'Money Receipt', vat:'VAT Calc'};
+const TYPES = {inv:'Invoice', mk:'Mushak 6.3', omr:'Money Receipt', vat:'VAT Calc', brta:'BRTA file', mkt:'Marketing bill'};
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inrf = n => Number(n||0).toLocaleString('en-IN');
@@ -40606,17 +40631,18 @@ async function runSearch(){
   list.innerHTML='<div class="hempty">Loading…</div>';
   const m=$$('#hfMonth').value;
   const a = all ? '2000-01' : yRaw+'-'+(m||'01'), b = all ? '2100-12' : yRaw+'-'+(m||'12');
+  PER={all:all,a:a,b:b};
   try{
     const ck=a+'|'+b, hit=HCACHE.get(ck);
     if(hit && Date.now()-hit.t<120000){ RESULTS=hit.rows; }
     else{ const snap=await getDocs(query(HIST, where('ym','>=',a), where('ym','<=',b))); RESULTS=snap.docs.map(x=>({id:x.id,...x.data()})); HCACHE.set(ck,{t:Date.now(),rows:RESULTS}); }
-    paintResults();
+    paintResults(); loadExtras().then(()=>paintResults()).catch(()=>{});
   }catch(ex){ console.error(ex); list.innerHTML='<div class="hempty">Could not load: '+esc(friendly(ex))+'</div>'; }
 }
 function paintResults(){
   const t=$$('#hfType').value, q=$$('#hfQ').value.trim().toLowerCase(), list=$$('#histList');
   const dsel=$$('#hfDate').value;
-  const rows = RESULTS.filter(r=>(!t||r.type===t) && (!q||String(r.search||'').includes(q)) && (!dsel||r.dateISO===dsel))
+  const rows = RESULTS.concat(extraRows()).filter(r=>(!t||r.type===t) && (!q||String(r.search||'').includes(q)) && (!dsel||r.dateISO===dsel))
     .sort((p,q2)=> (q2.dateISO||'').localeCompare(p.dateISO||'') || (q2.savedAtISO||'').localeCompare(p.savedAtISO||''));
   const sum=k=>rows.filter(r=>r.type===k).length;
   $$('#histSum').innerHTML = `<span><b>${rows.length}</b> record(s)</span>`+Object.keys(TYPES).map(k=>sum(k)?`<span>${TYPES[k]}: <b>${sum(k)}</b></span>`:'').join('')
@@ -40626,10 +40652,10 @@ function paintResults(){
   list.innerHTML = rows.map(r=>{
     const sub = r.type==='vat' ? 'VAT calculation · '+dmy(r.dateISO) : [dmy(r.dateISO), r.refNo, r.chassis&&('CH '+String(r.chassis).slice(-6)), r.mobile].filter(Boolean).map(esc).join(' · ');
     const amt = r.type==='vat' ? '' : 'BDT '+inrf(r.amount);
-    const dl = r.type==='vat' ? '<button data-h="xls">Excel</button>' : r.type==='mk' ? '<button data-h="xls">Excel</button>' : '<button data-h="docx">Word</button><button data-h="xls">Excel</button>';
+    const dl = r._src ? '' : r.type==='vat' ? '<button data-h="xls">Excel</button>' : r.type==='mk' ? '<button data-h="xls">Excel</button>' : '<button data-h="docx">Word</button><button data-h="xls">Excel</button>';
     return `<div class="hrow" data-id="${esc(r.id)}"><span class="ty ${r.type}">${esc(TYPES[r.type]||r.type)}</span>
       <div class="tt"><b>${esc(r.type==='vat'?r.title:(r.customer||'—'))} ${amt?`<span style="font-weight:500;color:var(--muted)">· ${amt}</span>`:''}</b><small>${r.type==='vat'?esc(sub):esc(r.model||'')+' '+esc(r.variant||'')+' · '+sub}</small></div>
-      <div class="ha"><button class="primary" data-h="open">Open</button>${dl}<button class="del" data-h="del">Delete</button></div></div>`;
+      <div class="ha"><button class="primary" data-h="open">Open</button>${dl}${r._src?'':'<button class="del" data-h="del">Delete</button>'}</div></div>`;
   }).join('');
 }
 $$('#hfGo').onclick=runSearch; $$('#hfClose').onclick=()=>$$('#histDlg').close();
@@ -40670,9 +40696,9 @@ function renderSrList(rows){
   const el=$$('#srList');
   if(!rows.length){ el.innerHTML='<div class="hempty">No bike sales for '+esc(periodLabel())+'.</div>'; return; }
   const shown=rows.slice(0,500); let sum=0;
-  const body=shown.map(r=>{ const sell=+r.amount||0; sum+=sell; return '<tr><td>'+esc(fmtDate(r.dateISO))+'</td><td>'+esc(r.customer||'—')+'</td><td>'+esc(r.mobile||'')+'</td><td>'+esc([r.model,cv(r.variant)].filter(Boolean).join(' - '))+'</td><td>'+esc(r.chassis||'')+'</td><td class="r">BDT '+inrf(sell)+'</td></tr>'; }).join('');
+  const body=shown.map(r=>{ const sell=+r.amount||0; sum+=sell; return '<tr><td>'+esc(fmtDate(r.dateISO))+'</td><td>'+esc(r.customer||'—')+'</td><td>'+esc(r.mobile||'')+'</td><td>'+esc([r.model,cv(r.variant)].filter(Boolean).join(' - '))+'</td><td>'+esc(r.chassis||'')+'</td><td class="r">BDT '+inrf(sell)+'</td><td><button type="button" data-srop="'+esc(r.id)+'">Open</button></td></tr>'; }).join('');
   const total=rows.reduce((t,r)=>t+(+r.amount||0),0);
-  el.innerHTML='<table><thead><tr><th>Date</th><th>Customer</th><th>Mobile</th><th>Model</th><th>Chassis</th><th class="r">Selling price</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="5">Total · '+rows.length+' bike(s)'+(rows.length>shown.length?' · first '+shown.length+' shown, export has all':'')+'</td><td class="r">BDT '+inrf(total)+'</td></tr></tfoot></table>';
+  el.innerHTML='<table><thead><tr><th>Date</th><th>Customer</th><th>Mobile</th><th>Model</th><th>Chassis</th><th class="r">Selling price</th><th></th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td colspan="5">Total · '+rows.length+' bike(s)'+(rows.length>shown.length?' · first '+shown.length+' shown, export has all':'')+'</td><td class="r">BDT '+inrf(total)+'</td><td></td></tr></tfoot></table>';
 }
 function repInfo(){
   const pane=document.querySelector('.hpane[data-pane="sales"]'); if(!pane||!pane.classList.contains('on')) return;
@@ -40712,7 +40738,8 @@ $$('#hrepGo').addEventListener('click',downloadSales);
 $$('#hfQ').addEventListener('keydown',e=>{ if(e.key==='Enter') e.preventDefault(); });
 
 $$('#histList').addEventListener('click', async e=>{ histInvalidate();
-  const b=e.target.closest('button[data-h]'); if(!b) return; const row=b.closest('.hrow'), rec=RESULTS.find(r=>r.id===row.dataset.id), act=b.dataset.h; if(!rec) return;
+  const b=e.target.closest('button[data-h]'); if(!b) return; const row=b.closest('.hrow'), rec=RESULTS.concat(extraRows()).find(r=>r.id===row.dataset.id), act=b.dataset.h; if(!rec) return;
+  if(rec._src){ $$('#histDlg').close(); if(rec._src==='brta') openBrtaRec(rec._fid); else openMktRec(rec._mid); return; }
   if(act==='del'){ if(!confirm('Delete this saved record permanently?')) return; try{ await deleteDoc(doc(db,'users',UID,'histories',rec.id)); RESULTS=RESULTS.filter(r=>r.id!==rec.id); paintResults(); toast('Deleted'); }catch(ex){ toast('Delete failed: '+ex.code,'err'); } return; }
   await loadRecord(rec);
   if(act==='open'){ $$('#histDlg').close(); setTimeout(()=>{ const t = rec.type==='vat' ? $$('#vatPage') : $$('#workspace'); t.scrollIntoView({behavior:'smooth'}); },150); }
@@ -40836,7 +40863,7 @@ let FILES = {};
 async function saveFile(id, f){
   f.updated = nowISO();
   FILES[id] = {...f}; bfSchedule();
-  const b=writeBatch(db); b.set(doc(db,'brta_files',id), bfClean(f)); pubOps(b,id,f);
+  const b=writeBatch(db); b.set(doc(db,'brta_files',id), bfClean(f));
   await withTimeout(b.commit(), 15000);
 }
 /* every invoice that is saved from "Create Invoice" lands here automatically, with status "Documents Pending" */
@@ -40879,6 +40906,70 @@ function bfStart(){
   }, err=>{ bfUnsub=null; toast(friendly(err),'err'); });
 }
 const bfSchedule = () => { if(!bfRaf) bfRaf=requestAnimationFrame(()=>{ bfRaf=0; bfRender(); }); };
+/* ---------- BRTA publishing (explicit, per file) ---------- */
+const BSEL=new Set(); let BROWS=[];
+function bfPubState(f){ if(!f.pubUpd || f.pubUpd!==f.updated) return 'todo'; return f.hidden?'hidden':'live'; }
+function pubLine(f){ const st=bfPubState(f); return st==='live' ? '<small class="bf-ps ps-live">● Live on public page</small>' : st==='hidden' ? '<small class="bf-ps ps-hidden">● Hidden from public</small>' : '<small class="bf-ps ps-todo">● Needs publishing</small>'; }
+async function bfPublish(ids){
+  ids=ids.filter(id=>FILES[id]); if(!ids.length) return 0;
+  for(let i=0;i<ids.length;i+=8){
+    const b=writeBatch(db);
+    ids.slice(i,i+8).forEach(id=>{ const f=FILES[id]; const next=pubPlan(b,id,f); b.set(doc(db,'brta_files',id),{pubKeys:next,pubUpd:f.updated||''},{merge:true}); FILES[id]={...f,pubKeys:next,pubUpd:f.updated||''}; });
+    await withTimeout(b.commit(),20000);
+  }
+  ids.forEach(id=>BSEL.delete(id)); bfSchedule(); return ids.length;
+}
+async function bfPubRun(ids){
+  if(!ids.length){ toast('Nothing to publish','ok'); return; }
+  [$$('#bfPubSel'),$$('#bfPubAll')].forEach(b=>b.disabled=true);
+  try{ const n=await bfPublish(ids); toast(n+' file(s) published to the public page','ok'); }catch(ex){ toast(friendly(ex),'err'); }
+  bfPubRefresh();
+}
+function bfPubRefresh(){
+  const all=Object.values(FILES), todo=all.filter(f=>bfPubState(f)==='todo').length, live=all.filter(f=>bfPubState(f)==='live').length;
+  const info=$$('#bfPubInfo'); if(info) info.innerHTML='<b>'+live+'</b> live on the public page · <b class="ps-todo">'+todo+'</b> need publishing';
+  const sel=$$('#bfPubSel'); if(sel){ sel.textContent='Publish selected ('+BSEL.size+')'; sel.disabled=!BSEL.size; }
+  const pa=$$('#bfPubAll'); if(pa){ pa.textContent= todo ? 'Publish all changes ('+todo+')' : 'Everything is published'; pa.disabled=!todo; }
+  const sa=$$('#bfSelAll'); if(sa) sa.checked = BROWS.length>0 && BROWS.every(f=>BSEL.has(f.id));
+}
+$$('#bfList').addEventListener('change', e=>{ const cb=e.target.closest('input[data-sel]'); if(!cb) return; if(cb.checked) BSEL.add(cb.dataset.sel); else BSEL.delete(cb.dataset.sel); bfPubRefresh(); });
+$$('#bfSelAll').addEventListener('change', e=>{ BROWS.forEach(f=>{ if(e.target.checked) BSEL.add(f.id); else BSEL.delete(f.id); }); bfSchedule(); });
+$$('#bfPubSel').onclick=()=>bfPubRun([...BSEL]);
+$$('#bfPubAll').onclick=()=>bfPubRun(Object.keys(FILES).filter(id=>bfPubState(FILES[id])==='todo'));
+
+/* ---------- History: open BRTA / marketing / sales records for editing ---------- */
+let PER={all:true,a:'',b:''};
+function mktYm(b){ const p=String(b.period||''), mi=MN.findIndex(n=>p.toLowerCase().includes(n.toLowerCase())), y=(p.match(/\b(20\d{2}|21\d{2})\b/)||[])[1]; if(mi>=0 && y) return y+'-'+String(mi+1).padStart(2,'0'); return String(b.created_at||'').slice(0,7); }
+function extraRows(){
+  const out=[], inPer=ym=>PER.all || (ym>=PER.a && ym<=PER.b);
+  Object.entries(FILES).forEach(([id,f])=>{ const ym=String(f.date||'').slice(0,7); if(!ym||!inPer(ym)) return;
+    out.push({id:'brta:'+id, _src:'brta', _fid:id, type:'brta', dateISO:f.date||'', customer:f.name||'', model:f.bike||'', variant:'', chassis:f.chassis||'', refNo:f.inv||'', mobile:f.mobile||'', amount:0, savedAtISO:f.updated||'', search:[f.name,f.inv,f.chassis,f.mobile].join(' ').toLowerCase()}); });
+  (MKT||[]).forEach(b=>{ const ym=mktYm(b); if(!ym||!inPer(ym)) return; const t=mktTotals(b);
+    out.push({id:'mkt:'+b.id, _src:'mkt', _mid:b.id, type:'mkt', dateISO:ym+'-01', customer:b.title1||b.period||'', model:b.category||'', variant:'', chassis:'', refNo:'UR-'+String(b.id).padStart(4,'0'), mobile:'', amount:t.amount, savedAtISO:b.updated_at||'', search:[b.title1,b.period,b.category].join(' ').toLowerCase()}); });
+  return out;
+}
+async function loadExtras(){
+  if(BRTA_ADMIN && !bfUnsub){ bfStart(); await new Promise(r=>setTimeout(r,1200)); }
+  try{ await mktLoad(); }catch(e){}
+}
+async function openBrtaRec(fid){
+  setMode('brta');
+  for(let i=0;i<60 && !FILES[fid];i++) await new Promise(r=>setTimeout(r,150));
+  if(!FILES[fid]){ toast('Could not open this BRTA file. Check that you are signed in as the BRTA admin.','err'); return; }
+  bfEdit(fid);
+}
+async function openMktRec(mid){
+  setMode('ma');
+  const fr=()=>{ try{ return $$('#maFrame').contentWindow; }catch(e){ return null; } };
+  for(let i=0;i<80;i++){ const w=fr(); if(w && typeof w.openEdit==='function') break; await new Promise(r=>setTimeout(r,150)); }
+  const w=fr();
+  if(!w || typeof w.openEdit!=='function'){ toast('Marketing Activities is still loading. Please try again.','err'); return; }
+  w.openEdit('UR-'+String(mid).padStart(4,'0'));
+}
+$$('#ppList').addEventListener('click', e=>{ const b=e.target.closest('[data-brop]'); if(!b) return; $$('#histDlg').close(); openBrtaRec(b.dataset.brop); });
+$$('#mkList').addEventListener('click', e=>{ const b=e.target.closest('[data-mkop]'); if(!b) return; $$('#histDlg').close(); openMktRec(b.dataset.mkop); });
+$$('#srList').addEventListener('click', e=>{ const b=e.target.closest('[data-srop]'); if(!b) return; const rec=(ALLREC||[]).find(r=>r.id===b.dataset.srop); if(!rec) return; $$('#histDlg').close(); loadRecord(rec); setTimeout(()=>$$('#workspace').scrollIntoView({behavior:'smooth'}),150); });
+
 function bfRender(){
   const q=normT($$('#bfSearch').value), all=Object.entries(FILES).map(([id,f])=>({id,...f}));
   const cnt={}; all.forEach(f=>cnt[f.st||'pending']=(cnt[f.st||'pending']||0)+1);
@@ -40887,20 +40978,22 @@ function bfRender(){
   const rows=all.filter(f=>(bfFilter==='all'||(f.st||'pending')===bfFilter) && (!q || normT([f.inv,f.name,f.mobile,f.chassis,f.engine,f.reg,f.bike,f.booking].join(' ')).includes(q)))
     .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(b.created||'').localeCompare(String(a.created||'')));
   $$('#bfCount').textContent = rows.length+' of '+all.length+' file'+(all.length===1?'':'s');
+  BROWS=rows; bfPubRefresh();
   $$('#bfList').innerHTML = rows.length ? rows.map(f=>{
     const k=f.st||'pending', s=BSTM[k]||BSTM.pending, nx=BNEXT[k], al=BALT[k], idx=Math.max(0,BFLOW.indexOf(k==='received'?'ready':k)), pct=Math.round((idx+1)/BFLOW.length*100);
     return '<div class="bf-row" data-id="'+esc(f.id)+'">'
-      +'<div class="bf-c1"><b>'+esc(f.inv||'—')+'</b><small>'+esc(fmtDate(f.date))+(f.booking?' · booking '+esc(f.booking):'')+'</small></div>'
+      +'<div class="bf-c1"><label class="bf-sel"><input type="checkbox" data-sel="'+esc(f.id)+'"'+(BSEL.has(f.id)?' checked':'')+'> Select</label><b>'+esc(f.inv||'—')+'</b><small>'+esc(fmtDate(f.date))+(f.booking?' · booking '+esc(f.booking):'')+'</small></div>'
       +'<div class="bf-c2"><b>'+esc(f.name||'—')+'</b><small>'+esc(f.mobile||'')+'</small></div>'
       +'<div class="bf-c3"><span>'+esc(f.bike||'')+'</span><small>'+esc(f.chassis||'')+'</small></div>'
-      +'<div class="bf-c4"><span class="bf-pill st-'+s.cls+'">'+esc(s.t)+'</span><div class="bf-since">Since '+esc(fmtDate(lastAt(f))||'—')+'</div><div class="bf-mini"><i style="width:'+pct+'%"></i></div>'+(f.reg?'<small>'+esc(f.reg)+'</small>':'')+(f.hidden?'<small>hidden from public</small>':'')+'</div>'
-      +'<div class="bf-c5">'+(al?'<button type="button" data-a="alt" title="Move to: '+esc(BSTM[al].t)+'">'+esc(BSTM[al].s)+'</button>':'')+(nx?'<button type="button" data-a="next" title="Move to: '+esc(BSTM[nx].t)+'">'+(k==='received'?'Register by us ▸':'Next ▸')+'</button>':'')+'<button type="button" data-a="edit">Edit</button></div></div>';
+      +'<div class="bf-c4"><span class="bf-pill st-'+s.cls+'">'+esc(s.t)+'</span>'+pubLine(f)+'<div class="bf-since">Since '+esc(fmtDate(lastAt(f))||'—')+'</div><div class="bf-mini"><i style="width:'+pct+'%"></i></div>'+(f.reg?'<small>'+esc(f.reg)+'</small>':'')+(f.hidden?'<small>hidden from public</small>':'')+'</div>'
+      +'<div class="bf-c5">'+(bfPubState(f)==='todo'?'<button type="button" data-a="pub" class="bf-pubbtn">Publish</button>':'')+(al?'<button type="button" data-a="alt" title="Move to: '+esc(BSTM[al].t)+'">'+esc(BSTM[al].s)+'</button>':'')+(nx?'<button type="button" data-a="next" title="Move to: '+esc(BSTM[nx].t)+'">'+(k==='received'?'Register by us ▸':'Next ▸')+'</button>':'')+'<button type="button" data-a="edit">Edit</button></div></div>';
   }).join('') : '<p class="bf-empty">No files yet. Files appear here automatically when you create an invoice, or use “Add from saved invoices”.</p>';
 }
 $$('#bfSearch').addEventListener('input', bfSchedule);
 $$('#bfChips').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b){ bfFilter=b.dataset.f; bfSchedule(); } });
 $$('#bfList').addEventListener('click', e=>{
-  const row=e.target.closest('.bf-row'); if(!row) return; const a=e.target.closest('button'), id=row.dataset.id;
+  const row=e.target.closest('.bf-row'); if(!row || e.target.closest('.bf-sel')) return; const a=e.target.closest('button'), id=row.dataset.id;
+  if(a&&a.dataset.a==='pub'){ bfPublish([id]).then(()=>toast('Published to the public page','ok')).catch(ex=>toast(friendly(ex),'err')); bfPubRefresh(); return; }
   if(a&&a.dataset.a==='next') bfEdit(id, BNEXT[FILES[id].st||'pending']); else if(a&&a.dataset.a==='alt') bfEdit(id, BALT[FILES[id].st||'pending']); else bfEdit(id);
 });
 /* editor */
@@ -40911,6 +41004,8 @@ function bfPreview(){
   $$('#bfRegRow').hidden = !['numbered','collected','delivered'].includes(st);
   $$('#bfDelivRow').hidden = st!=='delivered';
   $$('#bfRecvRow').hidden = st!=='received';
+  $$('#bfPathRow').hidden = st==='pending';
+  $$('#bfRcvBy').closest('div').hidden = !(st==='received' || bfv('bfPath')==='collect');
   const note=bfv('bfNote').trim();
   $$('#bfPrev').innerHTML='<b>Customer will read:</b><p>'+esc(bstMsg(f))+'</p>'+(note?'<p><i>Note from the showroom: '+esc(note)+'</i></p>':'');
 }
@@ -40920,7 +41015,7 @@ function bfEdit(id, st){
   $$('#bfSt').innerHTML = BST.map(s=>'<option value="'+s.k+'">'+esc(s.t)+'</option>').join('');
   const set=(k,v)=>$$('#'+k).value=v||'';
   set('bfInv',f.inv); set('bfDate',f.date); set('bfName',f.name); set('bfMob',f.mobile); set('bfBike',f.bike); set('bfCh',f.chassis); set('bfEn',f.engine);
-  set('bfSt',st||f.st||'pending'); set('bfReg',f.reg); set('bfDeliv',f.deliveredOn); set('bfRecv',f.receivedOn); set('bfNote',f.note); set('bfInt',f.internal);
+  set('bfSt',st||f.st||'pending'); set('bfReg',f.reg); set('bfDeliv',f.deliveredOn); set('bfRecv',f.receivedOn); set('bfNote',f.note); set('bfInt',f.internal); set('bfPath',bfPathOf(f)); set('bfRcvBy',f.rcvBy||'customer'); set('bfRcvName',f.rcvName); set('bfRcvMob',f.rcvMob);
   if((st||'')==='delivered' && !f.deliveredOn) set('bfDeliv',nowISO());
   if((st||'')==='received' && !f.receivedOn) set('bfRecv',nowISO());
   $$('#bfHide').checked=!!f.hidden; $$('#bfDelBtn').hidden=!id; $$('#bfErr').textContent='';
@@ -40929,6 +41024,8 @@ function bfEdit(id, st){
 }
 ['bfSt','bfReg','bfDeliv','bfRecv','bfNote'].forEach(i=>$$('#'+i).addEventListener('input',bfPreview));
 $$('#bfSt').addEventListener('change',()=>{ if(bfv('bfSt')==='delivered' && !bfv('bfDeliv')) $$('#bfDeliv').value=nowISO(); if(bfv('bfSt')==='received' && !bfv('bfRecv')) $$('#bfRecv').value=nowISO(); });
+$$('#bfPath').addEventListener('change',()=>{ const p=bfv('bfPath'); if(p==='collect'){ $$('#bfSt').value='received'; if(!bfv('bfRecv')) $$('#bfRecv').value=nowISO(); } else if(p==='process' && ['pending','ready','received'].includes(bfv('bfSt'))){ $$('#bfSt').value='inspection'; } bfPreview(); });
+$$('#bfSt').addEventListener('change',()=>{ const v=bfv('bfSt'); if(v==='received') $$('#bfPath').value='collect'; else if(['inspection','submitted','numbered','collected','delivered'].includes(v)) $$('#bfPath').value='process'; bfPreview(); });
 $$('#bfCancel').onclick=()=>bfd.close();
 $$('#bfAdd').onclick=()=>bfEdit(null);
 $$('#bfForm').addEventListener('submit', async e=>{
@@ -40940,13 +41037,18 @@ $$('#bfForm').addEventListener('submit', async e=>{
   if(['numbered','collected'].includes(st) && !reg) return err('Please enter the registration number (for example LA-13-3565).');
   if(st==='delivered' && !bfv('bfDeliv')) return err('Please enter the delivery date.');
   if(st==='received' && !bfv('bfRecv')) return err('Please enter the date on which the customer received the file.');
+  const rcvOn = st==='received' || bfv('bfPath')==='collect';
+  if(rcvOn && bfv('bfRcvBy')==='behalf' && !bfv('bfRcvName').trim()) return err('Please enter the name of the person who received the file on behalf of the customer.');
+  if(rcvOn && bfv('bfRcvBy')==='behalf' && bfv('bfRcvMob').replace(/\D/g,'').length<10) return err('Please enter the mobile number (at least 10 digits) of the person who received the file.');
   const id=bfId||('m_'+Date.now().toString(36)), old=bfId?(FILES[bfId]||{}):{}, at=nowISO();
   const f={...old, inv, date:bfv('bfDate'), name, mobile:mob, bike:bfv('bfBike').trim(), chassis:ch, engine:bfv('bfEn').trim(), st, reg,
     deliveredOn: st==='delivered'?bfv('bfDeliv'):(old.deliveredOn||''), receivedOn: st==='received'?bfv('bfRecv'):(old.receivedOn||''), note:bfv('bfNote').trim(), internal:bfv('bfInt').trim(), hidden:$$('#bfHide').checked,
+    path: bfv('bfPath') || (st==='received'?'collect':(['inspection','submitted','numbered','collected','delivered'].includes(st)?'process':'')),
+    rcvBy: rcvOn ? bfv('bfRcvBy') : '', rcvName: rcvOn ? bfv('bfRcvName').trim() : '', rcvMob: rcvOn ? bfv('bfRcvMob').trim() : '',
     created:old.created||at, log:(old.log||[]).slice()};
   if(!old.st || old.st!==st) f.log.push({st,at:bfv('bfStDate')||at});
   const b=$$('#bfSave'); b.disabled=true;
-  try{ await saveFile(id,f); bfd.close(); toast('Saved. Customers now see: '+BSTM[st].t,'ok'); bfSchedule(); }catch(ex){ err(friendly(ex)); }
+  try{ await saveFile(id,f); bfd.close(); toast('Saved. Press Publish in the list to show this on the public page.','ok'); bfSchedule(); }catch(ex){ err(friendly(ex)); }
   b.disabled=false;
 });
 $$('#bfDelBtn').onclick=async()=>{
@@ -40963,13 +41065,26 @@ $$('#brtaRe').onclick=async()=>{ const b=$$('#brtaRe'); b.disabled=true; try{ co
   const T=s=>document.querySelector('#trackPage '+s);
   const say=(t,cls)=>{ const e=T('#tkMsg'); e.textContent=t||''; e.className='tk-msg '+(cls||''); };
   function card(x){
+    const path = x.path || (x.st==='received' ? 'collect' : (['inspection','submitted','numbered','collected','delivered'].includes(x.st) ? 'process' : ''));
+    const cur = x.st==='received' ? 'received' : (x.st||'pending');
     const dates={}; (x.log||[]).forEach(l=>{ dates[l.st]=l.at; });
-    const k = x.st==='received' ? 'ready' : (x.st||'pending'), idx=Math.max(0,BFLOW.indexOf(k)), pct=Math.round((idx+1)/BFLOW.length*100), s=BSTM[x.st]||BSTM.pending;
-    const rows=[['Invoice number',x.inv],['Invoice date',fmtDate(x.date)],['Motorcycle',x.bike],['Chassis number',x.ch],['Engine number',x.en],['Registration number',x.reg],['File received on',fmtDate(x.rd)],['Delivered on',fmtDate(x.dt)],['Mobile',x.mob],['Last updated',fmtDate(x.upd)]].filter(r=>r[1]);
+    const k = x.st==='received' ? 'ready' : (x.st||'pending');
+    const idx=Math.max(0,BFLOW.indexOf(k)), pct=Math.round((idx+1)/BFLOW.length*100), s=BSTM[x.st]||BSTM.pending;
+    const steps = path==='collect' ? ['pending','ready','received'] : BFLOW;
+    const ci = Math.max(0, steps.indexOf(cur));
+    const tl = '<ol class="tk-tl">'+steps.map((f,i)=>{ const d=dates[f]; return '<li class="'+(i<ci?'done':i===ci?'now':'')+'"><span class="tk-dot"></span><b>'+esc(BSTM[f].s)+'</b><small>'+(d?esc(fmtDate(d)):(i>ci?'Pending':''))+'</small></li>'; }).join('')+'</ol>';
+    const pathName = path==='collect' ? 'Path 1 · Collect the file from the showroom' : path==='process' ? 'Path 2 · We complete the registration for you' : '';
+    const twoPaths = '<div class="tk-paths"><p class="tk-pth-h">When your file is ready you can choose one of two ways to receive it:</p>'
+      +'<div class="tk-path"><b>Path 1 · Collect the file from the showroom</b><small>You, or someone on your behalf, collects the completed file from our showroom.</small></div>'
+      +'<div class="tk-path"><b>Path 2 · We complete the registration for you</b><small>Visit our showroom with your motorcycle. We will complete the BRTA process and deliver your documents.</small></div></div>';
+    const rcvPlain = x.rby==='behalf' ? 'On behalf of the customer: '+(x.rbn||'')+(x.rbm?' ('+x.rbm+')':'') : (x.rby==='customer' ? 'The customer himself/herself' : '');
+    const rcv = (x.rd||x.rby) ? '<div class="tk-rcv"><b>Handed over</b>'+(x.rd?'<span> on '+esc(fmtDate(x.rd))+'</span>':'')+(rcvPlain?'<span> · Received by: '+esc(rcvPlain)+'</span>':'')+'</div>' : '';
+    const rows=[['Route',pathName],['Invoice number',x.inv],['Invoice date',fmtDate(x.date)],['Motorcycle',x.bike],['Chassis number',x.ch],['Engine number',x.en],['Registration number',x.reg],['Handed over on',fmtDate(x.rd)],['Received by',rcvPlain],['Delivered on',fmtDate(x.dt)],['Mobile',x.mob],['Last updated',fmtDate(x.upd)]].filter(r=>r[1]);
     return '<article class="tk-card"><header><b>'+esc(x.name||'Customer')+'</b><span class="tk-pill">'+esc(s.t)+'</span></header>'+(x.sa?'<small class="tk-since">Status updated on '+esc(fmtDate(x.sa))+'</small>':'')+''
       +'<p class="tk-say">'+esc(bstMsg(x))+'</p>'+(x.note?'<p class="tk-note"><b>Note from the showroom:</b> '+esc(x.note)+'</p>':'')
       +'<div class="tk-bar" aria-label="Progress"><i style="width:'+pct+'%"></i></div>'
-      +'<ol class="tk-tl">'+BFLOW.map((f,i)=>{ const d=dates[f]; return '<li class="'+(i<idx?'done':i===idx?'now':'')+'"><span class="tk-dot"></span><b>'+esc(BSTM[f].s)+'</b><small>'+(d?esc(fmtDate(d)):(i>idx?'Pending':''))+'</small></li>'; }).join('')+'</ol>'
+      +(path ? '<p class="tk-pathnow"><b>Your route:</b> '+esc(pathName)+'</p>'+tl : twoPaths)
+      +rcv
       +'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></article>';
   }
   async function find(){
@@ -41274,7 +41389,7 @@ async function brtaIndex(force){
   if(!force && BRTA_IDX && Date.now()-BRTA_T<60000) return BRTA_IDX;
   const snap=await getDocs(collection(db,'brta_files'));
   const byCh=new Map(), byInv=new Map();
-  snap.docs.forEach(d=>{ const f=d.data(); if(f.hidden) return; const c=normT(f.chassis), i=String(f.inv||'').replace(/\D/g,''); if(c) byCh.set(c,f); if(i) byInv.set(i,f); });
+  snap.docs.forEach(d=>{ const f=d.data(); if(f.hidden) return; const c=normT(f.chassis), i=String(f.inv||'').replace(/\D/g,''); if(c) byCh.set(c,{...f,_id:d.id}); if(i) byInv.set(i,{...f,_id:d.id}); });
   BRTA_IDX={byCh,byInv}; BRTA_T=Date.now(); return BRTA_IDX;
 }
 function brtaFor(r, idx){
@@ -41304,8 +41419,8 @@ async function repPaper(){
   if(idx) Object.keys(cnt).forEach(k=>tiles.push([k==='none'?'Not in tracking':(BSTM[k]||BSTM.pending).t, cnt[k]]));
   stats.innerHTML=tiles.map(t=>'<div class="pp-tile"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span></div>').join('');
   info.textContent=rows.length+' bike(s) sold in '+label+note;
-  list.innerHTML='<table><thead><tr><th>Sold on</th><th>Customer</th><th>Bike</th><th>Chassis</th><th>Invoice</th><th>BRTA paper status</th><th>Last update</th></tr></thead><tbody>'
-    +data.map(({r,f})=>'<tr><td>'+esc(fmtDate(r.dateISO))+'</td><td>'+esc(r.customer||'—')+'</td><td>'+esc([r.model,cv(r.variant)].filter(Boolean).join(' - '))+'</td><td>'+esc(r.chassis||'')+'</td><td>'+esc(r.refNo||'')+'</td><td>'+(idx?brtaStatusHTML(f):'<span class="bst" data-cls="none">—</span>')+'</td><td>'+esc(f&&f.updated?fmtDate(f.updated.slice(0,10)):'')+'</td></tr>').join('')
+  list.innerHTML='<table><thead><tr><th>Sold on</th><th>Customer</th><th>Bike</th><th>Chassis</th><th>Invoice</th><th>BRTA paper status</th><th>Last update</th><th></th></tr></thead><tbody>'
+    +data.map(({r,f})=>'<tr><td>'+esc(fmtDate(r.dateISO))+'</td><td>'+esc(r.customer||'—')+'</td><td>'+esc([r.model,cv(r.variant)].filter(Boolean).join(' - '))+'</td><td>'+esc(r.chassis||'')+'</td><td>'+esc(r.refNo||'')+'</td><td>'+(idx?brtaStatusHTML(f):'<span class="bst" data-cls="none">—</span>')+'</td><td>'+esc(f&&f.updated?fmtDate(f.updated.slice(0,10)):'')+'</td><td>'+(f?'<button type="button" data-brop="'+esc(f._id)+'">Open</button>':'')+'</td></tr>').join('')
     +'</tbody></table>';
 }
 async function mktLoad(){
@@ -41346,9 +41461,9 @@ async function repMkt(){
   Object.keys(byStatus).forEach(k=>tiles.push([k,byStatus[k]]));
   stats.innerHTML=tiles.map(t=>'<div class="pp-tile"><b>'+esc(String(t[1]))+'</b><span>'+esc(t[0])+'</span></div>').join('');
   info.textContent=rows.length+' bill(s) for '+label+' · matched by event period';
-  list.innerHTML='<table><thead><tr><th>Bill</th><th>Event</th><th>Category</th><th>Status</th><th class="r">Amount</th><th class="r">IFAD</th><th class="r">Dealer</th></tr></thead><tbody>'
-    +bills.map(({b,t})=>'<tr><td>UR-'+esc(String(b.id).padStart(4,'0'))+'</td><td>'+esc(b.title1||b.period||'')+'</td><td>'+esc(b.category||'')+'</td><td>'+esc(b.status||'')+'</td><td class="r">BDT '+inrf(t.amount)+'</td><td class="r">BDT '+inrf(t.ifad)+'</td><td class="r">BDT '+inrf(t.dealer)+'</td></tr>').join('')
-    +'</tbody><tfoot><tr><td colspan="4">Total · '+rows.length+' bill(s)</td><td class="r">BDT '+inrf(sum('amount'))+'</td><td class="r">BDT '+inrf(sum('ifad'))+'</td><td class="r">BDT '+inrf(sum('dealer'))+'</td></tr></tfoot></table>';
+  list.innerHTML='<table><thead><tr><th>Bill</th><th>Event</th><th>Category</th><th>Status</th><th class="r">Amount</th><th class="r">IFAD</th><th class="r">Dealer</th><th></th></tr></thead><tbody>'
+    +bills.map(({b,t})=>'<tr><td>UR-'+esc(String(b.id).padStart(4,'0'))+'</td><td>'+esc(b.title1||b.period||'')+'</td><td>'+esc(b.category||'')+'</td><td>'+esc(b.status||'')+'</td><td class="r">BDT '+inrf(t.amount)+'</td><td class="r">BDT '+inrf(t.ifad)+'</td><td class="r">BDT '+inrf(t.dealer)+'</td><td><button type="button" data-mkop="'+esc(String(b.id))+'">Open</button></td></tr>').join('')
+    +'</tbody><tfoot><tr><td colspan="4">Total · '+rows.length+' bill(s)</td><td class="r">BDT '+inrf(sum('amount'))+'</td><td class="r">BDT '+inrf(sum('ifad'))+'</td><td class="r">BDT '+inrf(sum('dealer'))+'</td><td></td></tr></tfoot></table>';
 }
 $$('#ppY').value=PP.y; $$('#mkY').value=MK.y;
 $$('#ppY').addEventListener('change', e=>{ const v=String(e.target.value||'').trim(); if(/^\d{4}$/.test(v)){ PP.y=v; repPaper(); } });
